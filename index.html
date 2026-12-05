@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b5d">
+<title>ORCA Moisture Slip Printer</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#17212b;background:#f3f6f9}
+*{box-sizing:border-box}body{margin:0;padding:14px}.wrap{max-width:620px;margin:auto}
+header{background:#123b5d;color:white;padding:18px;border-radius:14px;text-align:center}
+h1{font-size:21px;margin:0 0 5px}header p{margin:0;font-size:13px;opacity:.9}
+.card{background:white;border:1px solid #dce4eb;border-radius:13px;padding:15px;margin-top:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;font-weight:700;margin:9px 0 5px}
+input,select{width:100%;padding:11px;border:1px solid #c7d2dc;border-radius:8px;font-size:16px;background:white}
+button{border:0;border-radius:9px;padding:13px 15px;font-size:15px;font-weight:700;cursor:pointer}
+.primary{background:#1267a5;color:white}.dark{background:#243746;color:white}.light{background:#e8eef3;color:#17212b}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.status{font-size:13px;padding:10px;border-radius:8px;background:#eef4f8;margin-top:10px;line-height:1.45}
+#preview{background:#fff;color:#111;padding:16mm 2mm 3mm;width:58mm;min-height:0;margin:0 auto;overflow:visible;box-shadow:0 1px 7px #0002}
+.receipt-heading{font-family:"Courier New",monospace;font-size:14px;font-weight:500;letter-spacing:1.2px;text-align:center;white-space:nowrap;margin:0 0 8mm;transform:scaleX(.96)}
+#preview-body{font-family:"Courier New",monospace;white-space:pre;font-size:12px;font-weight:400;line-height:1.68;margin:0;padding:0 0 0 3mm;letter-spacing:.05px}
+.paper-wrap{background:#e9edf0;padding:12px;border-radius:9px;overflow-x:auto}
+.paper-title{text-align:center;font-family:"Courier New",monospace;font-size:12px;font-weight:700;margin-bottom:10px}
+.note{font-size:12px;color:#526270;line-height:1.5}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+.preview-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+@media print{
+  @page{size:58mm auto;margin:0}
+  html,body{margin:0!important;padding:0!important;width:58mm!important;background:#fff!important}
+  body *{visibility:hidden!important}
+  #preview,#preview *{visibility:visible!important}
+  #preview{position:absolute;left:0;top:0;width:58mm!important;min-height:0!important;margin:0!important;padding:16mm 2mm 3mm!important;box-shadow:none!important;overflow:visible!important;break-inside:avoid}
+  .receipt-heading{font-size:14px!important;margin:0 0 8mm!important}
+  #preview-body{font-size:12px!important;line-height:1.68!important}
+}
+</style>
+</head>
+<body><div class="wrap">
+<header><h1>ORCA INSTRUMENTS</h1><p>Moisture Slip – Edit & Print</p></header>
+<div class="card">
+  <div class="grid">
+    <div><label>Title</label><input id="title" value="FCI"></div>
+    <div><label>Commodity</label><select id="commodity"><option>2.RICE(SH.G)</option><option>1.RICE(LN.G)</option><option>7.WHEAT</option></select></div>
+    <div><label>Time</label><input id="time" type="time"></div>
+    <div><label>Date</label><input id="date" type="text" placeholder="DD/MM/YY"></div>
+    <div><label>Moisture (%)</label><input id="moisture" value="12.2"></div>
+    <div><label>Stack No.</label><input id="stack" value="0000"></div>
+    <div><label>Meter No.</label><input id="meter" value="0000"></div>
+    <div><label>Humidity</label><input id="humidity" value="00.0"></div>
+    <div><label>Temperature (°C)</label><input id="temp" value="32.3"></div>
+  </div>
+  <label>Signature text (optional)</label><input id="sign" value="">
+  <div class="actions">
+    <button class="light" id="refresh">Update Preview</button>
+    <button class="light" id="weatherTop">Update Weather</button>
+  </div>
+</div>
+<div class="card">
+  <h3 style="margin:0 0 12px">Printer connection</h3>
+  <div class="grid">
+    <div><label>Baud rate</label><select id="baud"><option>9600</option><option>19200</option><option>4800</option><option>2400</option><option>38400</option><option>57600</option><option>115200</option></select></div>
+    <div><label>Line ending</label><select id="ending"><option value="crlf">CR + LF</option><option value="lf">LF</option><option value="cr">CR</option></select></div>
+  </div>
+  <div class="actions">
+    <button class="primary" id="weather">Get Nearby Weather</button>
+    <button class="light" id="connect">Connect USB Serial</button>
+    <button class="dark" id="print">Send to Printer</button>
+    <button class="light" id="copy">Copy Slip Text</button>
+  </div>
+  <div class="status" id="weatherStatus">Weather not loaded. Allow location permission to get nearby weather.</div>
+  <div class="status" id="status">Not connected. Connect the FTDI USB-to-RS232 cable using OTG, then tap Connect.</div>
+  <p class="note">Important: Web Serial browser support varies. If Android Chrome does not show a port picker or reports that serial is unsupported, this webpage cannot take over the connection already opened by your USB Serial Terminal app. Use a compatible Android serial-printing app or a native Android app instead. Start with 9600 baud; if output is garbled or absent, confirm the printer's serial settings.</p>
+</div>
+<div class="card">
+  <h3 style="margin:0 0 10px">Slip preview – 58 mm receipt</h3>
+  <div class="paper-wrap"><div class="paper-title">58 mm THERMAL PAPER</div><div id="preview"><div class="receipt-heading">ORCA INSTRUMENTS</div><pre id="preview-body"></pre></div></div>
+  <div class="preview-actions">
+    <button class="light" id="copyPreview">Copy Preview</button>
+    <button class="primary" id="savePdf">Download 58 mm PDF</button>
+    <button class="dark" id="printSlip">Print 58 mm Slip</button>
+  </div>
+  <p class="note">Download 58 mm PDF दबाने पर PDF सीधे डाउनलोड होगी। प्रिंट के लिए Print 58 mm Slip दबाएँ और printer settings में paper width 58 mm चुनें।</p>
+</div>
+</div>
+<script>
+let port=null, writer=null;
+const $=id=>document.getElementById(id);
+function pad(v){return (v||"").trim()}
+function fit(v,n){v=String(v??"").trim();return v.length>n?v.slice(0,n):v;}
+function field(label,value){return label.padEnd(11," ")+": "+fit(value,18);}
+function centerLine(value,width=32){value=String(value);return " ".repeat(Math.max(0,Math.floor((width-value.length)/2)))+value;}
+function slip(){
+ const t=pad($("time").value), d=pad($("date").value);
+ const lines=[
+ centerLine("ORCA INSTRUMENTS"),
+ "",
+ field("TITLE", $("title").value),
+ field("COMMODITY", $("commodity").value),
+ field("TIME", t||"--:--:--"),
+ field("DATE", d||"--/--/--"),
+ field("MOISTURE", pad($("moisture").value)+"%"),
+ field("LOTNO", $("stack").value),
+ field("METER-NO", $("meter").value),
+ field("HUMIDITY", $("humidity").value),
+ field("TEMP", pad($("temp").value)+"C"),
+ "",
+ "SIGN : "+fit($("sign").value,20)
+ ];
+ return lines.join("\r\n");
+}
+function update(){
+ const lines=slip().split("\r\n");
+ $("preview-body").textContent=lines.slice(2).join("\n");
+}
+function setStatus(s){$("status").textContent=s}
+function setDefaults(){
+ const now=new Date(); $("time").value=now.toTimeString().slice(0,5);
+ $("date").value=String(now.getDate()).padStart(2,"0")+"/"+String(now.getMonth()+1).padStart(2,"0")+"/"+String(now.getFullYear()).slice(-2);
+ update();
+}
+document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",update));
+$("refresh").onclick=update;
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(slip());setStatus("Slip text copied.");}catch(e){setStatus("Copy unavailable. Select and copy the preview text.");}};
+$("copyPreview").onclick=async()=>{
+ const textToCopy="ORCA INSTRUMENTS\n"+$("preview-body").textContent;
+ try{
+  if(navigator.clipboard && window.isSecureContext){await navigator.clipboard.writeText(textToCopy);}
+  else{
+   const area=document.createElement("textarea");area.value=textToCopy;document.body.appendChild(area);area.select();
+   const ok=document.execCommand("copy");area.remove();if(!ok)throw new Error("Copy blocked");
+  }
+  setStatus("Preview copied. You can paste it into another app.");
+ }catch(e){setStatus("Copy failed. Please use the Copy Slip Text button or select the preview manually.");}
+};
+async function loadJsPDF(){
+ if(window.jspdf?.jsPDF)return window.jspdf.jsPDF;
+ await new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js";
+  script.onload=resolve;script.onerror=()=>reject(new Error("PDF library load nahi hui. Internet connection check karke dobara try karein."));
+  document.head.appendChild(script);
+ });
+ if(!window.jspdf?.jsPDF)throw new Error("PDF generator unavailable");
+ return window.jspdf.jsPDF;
+}
+$("savePdf").onclick=async()=>{
+ const btn=$("savePdf"), old=btn.textContent;btn.disabled=true;btn.textContent="PDF बन रही है…";
+ try{
+  update();const JsPDF=await loadJsPDF();
+  const bodyLines=$("preview-body").textContent.split("\n");
+  const top=16, headingH=8, gap=7, lineH=5.2, bottom=8;
+  const pageH=top+headingH+gap+bodyLines.length*lineH+bottom;
+  const doc=new JsPDF({orientation:"portrait",unit:"mm",format:[58,pageH],compress:true});
+  doc.setTextColor(20,20,20);doc.setFont("courier","normal");
+  doc.setFontSize(11);doc.setCharSpace(0.55);
+  doc.text("ORCA INSTRUMENTS",29,top+4,{align:"center"});
+  doc.setCharSpace(0);doc.setFontSize(9.2);
+  let y=top+headingH+gap;
+  bodyLines.forEach(line=>{doc.text(line,3.5,y,{maxWidth:51.5});y+=lineH;});
+  const safeTitle=($("title").value||"ORCA").replace(/[^a-z0-9_-]/gi,"_");
+  const date=($("date").value||"slip").replaceAll("/","-");
+  doc.save(`ORCA_${safeTitle}_${date}_58mm.pdf`);
+  setStatus("58 mm PDF download started.");
+ }catch(e){setStatus("PDF download failed: "+e.message);}
+ finally{btn.disabled=false;btn.textContent=old;}
+};
+$("printSlip").onclick=()=>{update();window.print();};
+let weatherTimer=null;
+async function getNearbyWeather(){
+ const ws=$("weatherStatus");
+ if(!navigator.geolocation){ws.textContent="This browser does not provide location access.";return;}
+ ws.textContent="Getting phone location and nearby weather…";
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  try{
+   const lat=pos.coords.latitude, lon=pos.coords.longitude;
+   const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m&timezone=auto`;
+   const r=await fetch(url); if(!r.ok) throw new Error("Weather service unavailable");
+   const data=await r.json();
+   $("temp").value=Number(data.current.temperature_2m).toFixed(1);
+   $("humidity").value=Number(data.current.relative_humidity_2m).toFixed(1);
+   update();
+   const stamp=data.current.time ? data.current.time.replace("T"," ") : "just now";
+   ws.textContent=`Nearby weather updated: ${stamp}. Temperature ${$("temp").value}°C · Humidity ${$("humidity").value}%. Approximate outdoor weather, not a sensor reading inside the room.`;
+  }catch(e){ws.textContent="Weather update failed: "+e.message;}
+ },err=>{ws.textContent="Location permission needed. Allow location for this site and try again: "+err.message;},{enableHighAccuracy:false,timeout:15000,maximumAge:300000});
+}
+$("weather").onclick=getNearbyWeather;
+$("weatherTop").onclick=getNearbyWeather;
+$("connect").onclick=async()=>{
+ try{
+  if(!("serial" in navigator)){setStatus("This browser does not support Web Serial. Try Chrome on a supported desktop, or use a compatible Android serial app/native app.");return;}
+  port=await navigator.serial.requestPort();
+  await port.open({baudRate:Number($("baud").value),dataBits:8,stopBits:1,parity:"none",flowControl:"none"});
+  writer=port.writable.getWriter();setStatus("USB Serial connected. Check baud rate, then tap Send to Printer.");
+ }catch(e){setStatus("Connection failed: "+e.message);}
+};
+$("print").onclick=async()=>{
+ if(!writer){setStatus("Connect the USB Serial port first.");return;}
+ try{
+  let txt=slip();
+  const ending=$("ending").value;
+  if(ending==="lf")txt=txt.replaceAll("\r\n","\n");
+  if(ending==="cr")txt=txt.replaceAll("\r\n","\r");
+  await writer.write(new TextEncoder().encode(txt));
+  setStatus("Slip data sent to printer. Check whether paper printed correctly.");
+ }catch(e){setStatus("Send failed: "+e.message);}
+};
+setDefaults();
+getNearbyWeather();
+weatherTimer=setInterval(getNearbyWeather,10*60*1000);
+</script></body></html>
