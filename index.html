@@ -24,12 +24,12 @@ button{border:0;border-radius:9px;padding:12px 14px;font-size:15px;font-weight:7
 <h3 style="margin:0 0 8px">Slip Details</h3><div class="grid">
 <div><label>Title</label><input id="title" value="FCI"></div><div><label>Commodity</label><select id="commodity"><option>2.RICE(SH.G)</option><option>1.RICE(LN.G)</option><option>7.WHEAT</option></select></div>
 <div><label>Time</label><input id="time" type="time"></div><div><label>Date</label><input id="date" type="date"></div>
-<div><label>Moisture (%)</label><input id="moisture" value="12.2"></div><div><label>Stack No.</label><input id="stack" value="0000"></div>
-<div><label>Meter No.</label><input id="meter" value="0000"></div><div><label>Signature text (optional)</label><input id="sign" value=""></div></div>
+<div><label>Moisture (%)</label><input id="moisture" type="number" inputmode="decimal" step="0.1" value="12.2"></div><div><label>Stack No.</label><input id="stack" type="number" inputmode="numeric" step="1" value="0000"></div>
+<div><label>Meter No.</label><input id="meter" type="number" inputmode="numeric" step="1" value="0000"></div><div><label>Signature text (optional)</label><input id="sign" value=""></div></div>
 <div class="editor-actions"><button class="light" id="cancelEdit">Close</button><button class="primary" id="updatePreviewBtn">Update Preview</button></div><div class="status" id="editorStatus">Press Update Weather above to refresh weather.</div>
 </section>
 <section class="card"><h3 style="margin:0 0 10px">Slip Preview – 58 mm</h3><div class="paper-wrap"><div class="paper-title">58 mm THERMAL PAPER</div><div id="preview"><div class="receipt-heading">ORCA INSTRUMENTS</div><pre id="preview-body"></pre></div></div><div class="preview-actions" style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><button class="primary" id="saveHistoryBtn">💾 Save</button><button class="dark" id="printCurrentBtn">🖨️ Print</button></div><p class="note">After confirmation, Save stores this slip in Date-wise History.</p></section>
-<section class="card"><h3 style="margin:0 0 8px">Date-wise Slip History</h3><div id="historyList"></div></section>
+<section class="card"><h3 style="margin:0 0 8px">Date-wise Slip History</h3><label for="historyDate">Select Date</label><input id="historyDate" type="date"><div id="historyList"></div></section>
 </div>
 <div class="modal" id="viewModal"><div class="modal-box"><div class="modal-head"><h3>Slip View</h3><button class="icon-btn" id="closeModal" aria-label="Close">✕</button></div><div class="modal-paper"><div id="modalPreview"><div class="receipt-heading">ORCA INSTRUMENTS</div><pre id="modalPreviewBody" style="font:400 12px/1.68 'Courier New',monospace;white-space:pre;margin:0;padding-left:3mm"></pre></div></div><div class="modal-actions"><button class="light" id="modalPrint">🖨️ Print</button><button class="primary" id="modalPdf">Download PDF</button></div></div></div>
 <script>
@@ -67,7 +67,22 @@ function applyLastWeather(){
 function readHistory(){try{const a=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function writeHistory(a){localStorage.setItem(HISTORY_KEY,JSON.stringify(a))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderHistory(){const list=$('historyList'),items=readHistory().sort((a,b)=>b.createdAt-a.createdAt);if(!items.length){list.innerHTML='<div class="empty">No slip history yet. Enter details using Update Slip and press Save below the preview.</div>';return}let html='',last='';for(const item of items){const day=item.date||'Date not set';if(day!==last){html+=`<div class="history-date">${esc(day)}</div>`;last=day}html+=`<div class="history-item"><div class="history-info"><strong>${esc(item.data?.commodity||'Moisture Slip')} · Stack ${esc(item.data?.stack||'-')}</strong><small>${esc(item.data?.time||'--:--')} · Moisture ${esc(item.data?.moisture||'-')}%</small></div><div class="history-actions"><button class="icon-btn" title="View" aria-label="View" data-action="view" data-id="${esc(item.id)}">👁️</button><button class="icon-btn" title="Print" aria-label="Print" data-action="print" data-id="${esc(item.id)}">🖨️</button><button class="icon-btn" title="Delete" aria-label="Delete" data-action="delete" data-id="${esc(item.id)}">🗑️</button></div></div>`}list.innerHTML=html}
+function renderHistory(){
+ const list=$('historyList'),selected=$('historyDate').value;
+ const items=readHistory().sort((a,b)=>b.createdAt-a.createdAt).filter(item=>{
+  const parts=String(item.date||'').split('/');
+  const iso=parts.length===3?`20${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`:'';
+  return !selected||iso===selected;
+ });
+ if(!items.length){list.innerHTML='<div class="empty">No slips found for the selected date.</div>';return}
+ let html='',last='';
+ for(const item of items){
+  const day=item.date||'Date not set';
+  if(day!==last){html+=`<div class="history-date">${esc(day)}</div>`;last=day}
+  html+=`<div class="history-item"><div class="history-info"><strong>${esc(item.data?.commodity||'Moisture Slip')} · Stack ${esc(item.data?.stack||'-')}</strong><small>${esc(item.data?.time||'--:--')} · Moisture ${esc(item.data?.moisture||'-')}%</small></div><div class="history-actions"><button class="icon-btn" title="View" aria-label="View" data-action="view" data-id="${esc(item.id)}">👁️</button><button class="icon-btn" title="Print" aria-label="Print" data-action="print" data-id="${esc(item.id)}">🖨️</button><button class="icon-btn" title="Delete" aria-label="Delete" data-action="delete" data-id="${esc(item.id)}">🗑️</button></div></div>`;
+ }
+ list.innerHTML=html;
+}
 function addSlip(){const data=getData(),now=Date.now(),items=readHistory();items.push({id:String(now)+'_'+Math.random().toString(36).slice(2,8),createdAt:now,date:data.date||'Date not set',data});writeHistory(items);updatePreview(data);renderHistory();$('mainStatus').textContent='Slip saved to History. Previous slips are preserved.';$('editor').classList.remove('open')}
 async function loadJsPDF(){
  if(window.jspdf?.jsPDF)return window.jspdf.jsPDF;
@@ -147,5 +162,5 @@ $('modalPdf').onclick=async()=>{
  if(!currentView)return;const btn=$('modalPdf'),old=btn.textContent;btn.disabled=true;btn.textContent='Generating PDF…';
  try{await downloadPdf(currentView.data);}catch(e){alert('PDF download failed: '+e.message);}finally{btn.disabled=false;btn.textContent=old;}
 };
-setDefaults();applyLastWeather();refreshPreviewFromLastSaved();if(latestWeather){const base=previewData||getData();previewData={...base,temp:latestWeather.temp,humidity:latestWeather.humidity};updatePreview(previewData);}renderHistory();updateWeather();setInterval(updateWeather,WEATHER_REFRESH_MS);
+setDefaults();$('historyDate').value=(()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')})();$('historyDate').addEventListener('change',renderHistory);applyLastWeather();refreshPreviewFromLastSaved();if(latestWeather){const base=previewData||getData();previewData={...base,temp:latestWeather.temp,humidity:latestWeather.humidity};updatePreview(previewData);}renderHistory();updateWeather();setInterval(updateWeather,WEATHER_REFRESH_MS);
 </script></body></html>
