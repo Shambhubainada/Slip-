@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b5d">
+<title>ORCA Moisture Slip</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#17212b;background:#f3f6f9}*{box-sizing:border-box}body{margin:0;padding:12px}.wrap{max-width:620px;margin:auto}
+header{background:#123b5d;color:#fff;padding:17px;border-radius:14px;text-align:center}h1{font-size:21px;margin:0 0 4px}header p{margin:0;font-size:13px;opacity:.9}
+.card{background:#fff;border:1px solid #dce4eb;border-radius:13px;padding:14px;margin-top:12px}.home-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+button{border:0;border-radius:9px;padding:12px 14px;font-size:15px;font-weight:700;cursor:pointer}.primary{background:#1267a5;color:#fff}.dark{background:#243746;color:#fff}.light{background:#e8eef3;color:#17212b}.danger{background:#fdeaea;color:#a51e25}.icon-btn{padding:8px 10px;min-width:40px;font-size:19px;background:#edf2f6;color:#17212b}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}label{display:block;font-size:13px;font-weight:700;margin:9px 0 5px}input,select{width:100%;padding:11px;border:1px solid #c7d2dc;border-radius:8px;font-size:16px;background:#fff}.editor{display:none}.editor.open{display:block}.editor-actions{display:flex;gap:9px;margin-top:12px}.editor-actions button{flex:1}
+.paper-wrap{background:#e9edf0;padding:12px;border-radius:9px;overflow-x:auto}.paper-title{text-align:center;font:700 12px 'Courier New',monospace;margin-bottom:10px}#preview{background:#fff;color:#111;padding:16mm 2mm 3mm;width:58mm;min-height:0;margin:0 auto;overflow:visible;box-shadow:0 1px 7px #0002}.receipt-heading{font:500 14px 'Courier New',monospace;letter-spacing:1.2px;text-align:center;white-space:nowrap;margin:0 0 8mm;transform:scaleX(.96)}#preview-body{font:400 12px/1.68 'Courier New',monospace;white-space:pre;margin:0;padding:0 0 0 3mm;letter-spacing:.05px}.preview-actions{margin-top:12px}
+.note{font-size:12px;color:#526270;line-height:1.5}.history-date{font-weight:700;color:#123b5d;margin:12px 0 7px}.history-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid #e5ebf0}.history-info{min-width:0;flex:1}.history-info strong{display:block;font-size:14px}.history-info small{display:block;color:#657482;margin-top:3px}.history-actions{display:flex;gap:5px;flex-shrink:0}.empty{text-align:center;color:#6b7782;padding:18px 5px;font-size:14px}.status{font-size:12px;margin-top:8px;color:#526270;line-height:1.4}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;padding:16px;overflow:auto}.modal.open{display:block}.modal-box{max-width:440px;margin:25px auto;background:white;border-radius:14px;padding:14px}.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.modal-head h3{margin:0}.modal-paper{background:#e9edf0;padding:10px;overflow:auto}.modal-actions{display:flex;gap:8px;margin-top:12px}.modal-actions button{flex:1}
+@media(max-width:380px){.grid{grid-template-columns:1fr}.home-actions{grid-template-columns:1fr 1fr}.history-actions{gap:3px}.icon-btn{min-width:36px;padding:7px}}
+@media print{@page{size:58mm auto;margin:0}html,body{margin:0!important;padding:0!important;width:58mm!important;background:#fff!important}body *{visibility:hidden!important}#preview,#preview *{visibility:visible!important}#preview{position:absolute;left:0;top:0;width:58mm!important;margin:0!important;padding:16mm 2mm 3mm!important;box-shadow:none!important;overflow:visible!important;break-inside:avoid}}
+</style></head>
+<body><div class="wrap">
+<header><h1>ORCA INSTRUMENTS</h1><p>Moisture Slip</p></header>
+<div class="home-actions"><button class="primary" id="updateSlipBtn">Update Slip</button><button class="dark" id="updateWeatherBtn">Update Weather</button></div>
+<div class="status" id="mainStatus">Select Update Slip to enter or edit slip details.</div>
+<section class="card" id="weatherPanel" style="display:none"><h3 style="margin:0 0 8px">Current Weather</h3><div class="grid"><div><label>Temperature (°C)</label><input id="weatherTemp" readonly value="--.-"></div><div><label>Humidity (%)</label><input id="weatherHumidity" readonly value="--.-"></div></div><button class="primary" id="refreshWeather" style="width:100%;margin-top:12px">Update Temperature & Humidity</button><div class="status" id="weatherStatus">Weather has not been updated yet.</div></section>
+<section class="card editor" id="editor">
+<h3 style="margin:0 0 8px">Slip Details</h3><div class="grid">
+<div><label>Title</label><input id="title" value="FCI"></div><div><label>Commodity</label><select id="commodity"><option>2.RICE(SH.G)</option><option>1.RICE(LN.G)</option><option>7.WHEAT</option></select></div>
+<div><label>Time</label><input id="time" type="time"></div><div><label>Date</label><input id="date" type="text" placeholder="DD/MM/YY"></div>
+<div><label>Moisture (%)</label><input id="moisture" value="12.2"></div><div><label>Stack No.</label><input id="stack" value="0000"></div>
+<div><label>Meter No.</label><input id="meter" value="0000"></div><div><label>Signature text (optional)</label><input id="sign" value=""></div></div>
+<div class="editor-actions"><button class="light" id="cancelEdit">Close</button><button class="primary" id="updatePreviewBtn">Update Preview</button></div><div class="status" id="editorStatus">Select Update Weather above to refresh temperature and humidity.</div>
+</section>
+<section class="card"><h3 style="margin:0 0 10px">Slip Preview – 58 mm</h3><div class="paper-wrap"><div class="paper-title">58 mm THERMAL PAPER</div><div id="preview"><div class="receipt-heading">ORCA INSTRUMENTS</div><pre id="preview-body"></pre></div></div><div class="preview-actions" style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><button class="primary" id="saveHistoryBtn">💾 Save</button><button class="dark" id="printCurrentBtn">🖨️ Print</button></div><p class="note">Save this slip to retain it in the date-wise history.</p></section>
+<section class="card"><h3 style="margin:0 0 8px">Date-wise Slip History</h3><div id="historyList"></div></section>
+</div>
+<div class="modal" id="viewModal"><div class="modal-box"><div class="modal-head"><h3>Slip View</h3><button class="icon-btn" id="closeModal" aria-label="Close">✕</button></div><div class="modal-paper"><div id="modalPreview"><div class="receipt-heading">ORCA INSTRUMENTS</div><pre id="modalPreviewBody" style="font:400 12px/1.68 'Courier New',monospace;white-space:pre;margin:0;padding-left:3mm"></pre></div></div><div class="modal-actions"><button class="light" id="modalPrint">🖨️ Print</button><button class="primary" id="modalPdf">Download PDF</button></div></div></div>
+<script>
+const $=id=>document.getElementById(id);const HISTORY_KEY='orca_moisture_slip_history_v1';const WEATHER_KEY='orca_moisture_slip_weather_v1';let currentView=null;let weatherBusy=false;let lastWeatherCoords=null;const WEATHER_REFRESH_MS=150000;
+function pad(v){return String(v??'').trim()}function fit(v,n){v=pad(v);return v.length>n?v.slice(0,n):v}function field(label,value){return label.padEnd(11,' ')+': '+fit(value,18)}function centerLine(value,width=32){return ' '.repeat(Math.max(0,Math.floor((width-value.length)/2)))+value}
+function getData(){
+ return {title:$('title').value,commodity:$('commodity').value,time:$('time').value,date:$('date').value,
+ moisture:$('moisture').value,stack:$('stack').value,meter:$('meter').value,
+ humidity:$('weatherHumidity').value==='--.-'?'00.0':$('weatherHumidity').value,
+ temp:$('weatherTemp').value==='--.-'?'--.-':$('weatherTemp').value,sign:$('sign')?.value||''};
+}
+function slip(data=getData()){
+ const lines=[centerLine('ORCA INSTRUMENTS'),' ',field('TITLE',data.title),field('COMMODITY',data.commodity),
+ field('TIME',data.time||'--:--:--'),field('DATE',data.date||'--/--/--'),field('MOISTURE',pad(data.moisture)+'%'),
+ field('LOTNO',data.stack),field('METER-NO',data.meter),field('HUMIDITY',data.humidity),
+ field('TEMP',pad(data.temp)+'C'),' ','SIGN : '+fit(data.sign,20)];
+ return lines.join('\r\n');
+}
+function updatePreview(data=getData()){$('preview-body').textContent=slip(data).split('\r\n').slice(2).join('\n');}
+function setDefaults(){
+ const n=new Date();$('time').value=n.toTimeString().slice(0,5);
+ $('date').value=String(n.getDate()).padStart(2,'0')+'/'+String(n.getMonth()+1).padStart(2,'0')+'/'+String(n.getFullYear()).slice(-2);
+}
+function readHistory(){try{const a=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function writeHistory(a){localStorage.setItem(HISTORY_KEY,JSON.stringify(a))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderHistory(){const list=$('historyList'),items=readHistory().sort((a,b)=>b.createdAt-a.createdAt);if(!items.length){list.innerHTML='<div class="empty">No saved slips yet. Select Update Slip, complete the details, then select Save.</div>';return}let html='',last='';for(const item of items){const day=item.date||'Date not set';if(day!==last){html+=`<div class="history-date">${esc(day)}</div>`;last=day}html+=`<div class="history-item"><div class="history-info"><strong>${esc(item.data?.commodity||'Moisture Slip')} · Stack ${esc(item.data?.stack||'-')}</strong><small>${esc(item.data?.time||'--:--')} · Moisture ${esc(item.data?.moisture||'-')}%</small></div><div class="history-actions"><button class="icon-btn" title="View" aria-label="View" data-action="view" data-id="${esc(item.id)}">👁️</button><button class="icon-btn" title="Print" aria-label="Print" data-action="print" data-id="${esc(item.id)}">🖨️</button><button class="icon-btn" title="Delete" aria-label="Delete" data-action="delete" data-id="${esc(item.id)}">🗑️</button></div></div>`}list.innerHTML=html}
+function addSlip(){const data=getData(),now=Date.now(),items=readHistory();items.push({id:String(now)+'_'+Math.random().toString(36).slice(2,8),createdAt:now,date:data.date||'Date not set',data});writeHistory(items);updatePreview(data);renderHistory();$('mainStatus').textContent='Slip saved to history. Previously saved slips have been retained.';$('editor').classList.remove('open')}
+async function loadJsPDF(){
+ if(window.jspdf?.jsPDF)return window.jspdf.jsPDF;
+ const urls=['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js','https://unpkg.com/jspdf@2.5.2/dist/jspdf.umd.min.js'];
+ for(const url of urls){try{await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=url;s.onload=resolve;s.onerror=()=>{s.remove();reject(new Error('CDN unavailable'));};document.head.appendChild(s);});if(window.jspdf?.jsPDF)return window.jspdf.jsPDF;}catch(e){}}
+ throw new Error('Unable to load the PDF library. Check your internet connection and try again.');
+}
+async function downloadPdf(data){
+ const JsPDF=await loadJsPDF(),body=slip(data).split('\r\n').slice(2);
+ const top=16,headingH=8,gap=7,lineH=5.2,bottom=8,pageH=top+headingH+gap+body.length*lineH+bottom;
+ const doc=new JsPDF({orientation:'portrait',unit:'mm',format:[58,pageH],compress:true});
+ doc.setTextColor(20,20,20);doc.setFont('courier','normal');doc.setFontSize(11);doc.setCharSpace(.55);
+ doc.text('ORCA INSTRUMENTS',29,top+4,{align:'center'});doc.setCharSpace(0);doc.setFontSize(9.2);
+ let y=top+headingH+gap;body.forEach(line=>{doc.text(line,3.5,y,{maxWidth:51.5});y+=lineH;});
+ const safe=(data.title||'ORCA').replace(/[^a-z0-9_-]/gi,'_'),date=(data.date||'slip').replaceAll('/','-');
+ doc.save(`ORCA_${safe}_${date}_58mm.pdf`);
+}
+let previewData=null;let latestWeather=null;
+function loadSavedWeather(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(WEATHER_KEY)||'null');
+  if(saved&&saved.temp!=null&&saved.humidity!=null){
+   latestWeather=saved;
+   $('weatherTemp').value=String(saved.temp);
+   $('weatherHumidity').value=String(saved.humidity);
+   $('weatherStatus').textContent='Last weather update: '+(saved.updatedAt||'time unavailable')+'. Values remain visible until the next successful weather update.';
+  }
+ }catch(e){}
+}
+function loadDataIntoEditor(data){
+ $('title').value=data.title??'FCI';$('commodity').value=data.commodity??'2.RICE(SH.G)';
+ $('time').value=data.time??'';$('date').value=data.date??'';
+ $('moisture').value=data.moisture??'12.2';$('stack').value=data.stack??'0000';
+ $('meter').value=data.meter??'0000';$('weatherTemp').value=data.temp??'--.-';
+ $('weatherHumidity').value=latestWeather?.humidity??data.humidity??'--.-';$('weatherTemp').value=latestWeather?.temp??data.temp??'--.-';if($('sign'))$('sign').value=data.sign??'';
+}
+function refreshPreviewFromLastSaved(){
+ const items=readHistory().sort((a,b)=>b.createdAt-a.createdAt);
+ if(items.length){previewData=items[0].data;updatePreview(previewData);loadDataIntoEditor(previewData);
+  $('mainStatus').textContent='Showing the most recently saved slip. Select Update Slip to make changes.';
+ }else{setDefaults();previewData=getData();updatePreview(previewData);$('mainStatus').textContent='A new slip preview is ready with today\'s date and current time.';}
+}
+$('updateSlipBtn').onclick=()=>{
+ $('editor').classList.toggle('open');
+ if($('editor').classList.contains('open')){if(previewData)loadDataIntoEditor(previewData);setDefaults();$('title').focus();}
+};
+$('cancelEdit').onclick=()=>{$('editor').classList.remove('open');if(previewData)updatePreview(previewData);};
+$('updatePreviewBtn').onclick=()=>{previewData=getData();updatePreview(previewData);$('editor').classList.remove('open');$('mainStatus').textContent='Preview updated. Select Save to add it to history.';};
+$('saveHistoryBtn').onclick=()=>{
+ if(!previewData)previewData=getData();
+ if(confirm('Save this slip to the date-wise history?')){
+  const now=Date.now(),items=readHistory(),saved={...previewData};
+  items.push({id:String(now)+'_'+Math.random().toString(36).slice(2,8),createdAt:now,date:saved.date||'Date not set',data:saved});
+  try{writeHistory(items);previewData=saved;updatePreview(saved);renderHistory();$('mainStatus').textContent='Slip saved to history. Previously saved slips have been retained.';}
+  catch(e){alert('Unable to save history. Browser storage may be full.');}
+ }
+};
+$('printCurrentBtn').onclick=()=>{if(previewData){updatePreview(previewData);window.print();}};
+async function updateWeather(){
+ const ws=$('weatherStatus');if(weatherBusy)return;weatherBusy=true;ws.textContent='Updating current temperature and humidity…';
+ try{
+  if(!lastWeatherCoords){if(!navigator.geolocation)throw new Error('Location services are unavailable.');lastWeatherCoords=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(pos=>resolve({lat:pos.coords.latitude,lon:pos.coords.longitude}),err=>reject(new Error('Location permission required: '+err.message)),{enableHighAccuracy:false,timeout:15000,maximumAge:120000}));}
+  const {lat,lon}=lastWeatherCoords,url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m&timezone=auto`,r=await fetch(url);
+  if(!r.ok)throw new Error('Weather service is unavailable.');const d=await r.json();
+  $('weatherTemp').value=Number(d.current.temperature_2m).toFixed(1);$('weatherHumidity').value=Number(d.current.relative_humidity_2m).toFixed(1);latestWeather={temp:$('weatherTemp').value,humidity:$('weatherHumidity').value,updatedAt:d.current.time||new Date().toLocaleString()};try{localStorage.setItem(WEATHER_KEY,JSON.stringify(latestWeather));}catch(e){}
+  ws.textContent=`Updated: ${d.current.time||'current time'} · Weather values updated. Select Update Preview to apply them to the slip.`;
+  $('editorStatus').textContent='Temperature and humidity have been updated.';
+ }catch(e){ws.textContent='Weather update failed: '+e.message;}finally{weatherBusy=false;}
+}
+$('updateWeatherBtn').onclick=()=>{$('weatherPanel').style.display=$('weatherPanel').style.display==='none'?'block':'none';if($('weatherPanel').style.display==='block')updateWeather();};
+$('refreshWeather').onclick=updateWeather;
+function findItem(id){return readHistory().find(x=>x.id===id)}
+function showItem(item){currentView=item;$('modalPreviewBody').textContent=slip(item.data).split('\r\n').slice(2).join('\n');$('viewModal').classList.add('open');}
+$('historyList').addEventListener('click',e=>{
+ const btn=e.target.closest('button[data-action]');if(!btn)return;const item=findItem(btn.dataset.id);if(!item)return;
+ const action=btn.dataset.action;if(action==='view')showItem(item);
+ if(action==='print'){updatePreview(item.data);window.print();if(previewData)updatePreview(previewData);}
+ if(action==='delete'&&confirm('Delete this saved slip?')){writeHistory(readHistory().filter(x=>x.id!==item.id));renderHistory();}
+});
+$('closeModal').onclick=()=>$('viewModal').classList.remove('open');
+$('viewModal').addEventListener('click',e=>{if(e.target===$('viewModal'))$('viewModal').classList.remove('open')});
+$('modalPrint').onclick=()=>{if(currentView){updatePreview(currentView.data);window.print();if(previewData)updatePreview(previewData);}};
+$('modalPdf').onclick=async()=>{
+ if(!currentView)return;const btn=$('modalPdf'),old=btn.textContent;btn.disabled=true;btn.textContent='Generating PDF…';
+ try{await downloadPdf(currentView.data);}catch(e){alert('PDF download failed: '+e.message);}finally{btn.disabled=false;btn.textContent=old;}
+};
+loadSavedWeather();setDefaults();refreshPreviewFromLastSaved();renderHistory();updateWeather();setInterval(updateWeather,WEATHER_REFRESH_MS);
+</script></body></html>
