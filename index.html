@@ -26,7 +26,7 @@ button{border:0;border-radius:9px;padding:12px 14px;font-size:15px;font-weight:7
 <div><label>Time</label><input id="time" type="time"></div><div><label>Date</label><input id="date" type="text" placeholder="DD/MM/YY"></div>
 <div><label>Moisture (%)</label><input id="moisture" value="12.2"></div><div><label>Stack No.</label><input id="stack" value="0000"></div>
 <div><label>Meter No.</label><input id="meter" value="0000"></div><div><label>Signature text (optional)</label><input id="sign" value=""></div></div>
-<div class="editor-actions"><button class="light" id="cancelEdit">Close</button><button class="primary" id="updatePreviewBtn">Update Preview</button></div><div class="status" id="weatherStatus">Weather अपडेट करने के लिए ऊपर Update Weather दबाएँ।</div>
+<div class="editor-actions"><button class="light" id="cancelEdit">Close</button><button class="primary" id="updatePreviewBtn">Update Preview</button></div><div class="status" id="editorStatus">मौसम अपडेट के लिए ऊपर Update Weather दबाएँ।</div>
 </section>
 <section class="card"><h3 style="margin:0 0 10px">Slip Preview – 58 mm</h3><div class="paper-wrap"><div class="paper-title">58 mm THERMAL PAPER</div><div id="preview"><div class="receipt-heading">ORCA INSTRUMENTS</div><pre id="preview-body"></pre></div></div><div class="preview-actions" style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><button class="primary" id="saveHistoryBtn">💾 Save</button><button class="dark" id="printCurrentBtn">🖨️ Print</button></div><p class="note">Save दबाने पर पुष्टि के बाद यह स्लिप Date-wise History में सुरक्षित हो जाएगी।</p></section>
 <section class="card"><h3 style="margin:0 0 8px">Date-wise Slip History</h3><div id="historyList"></div></section>
@@ -35,25 +35,102 @@ button{border:0;border-radius:9px;padding:12px 14px;font-size:15px;font-weight:7
 <script>
 const $=id=>document.getElementById(id);const HISTORY_KEY='orca_moisture_slip_history_v1';let currentView=null;let weatherBusy=false;let lastWeatherCoords=null;const WEATHER_REFRESH_MS=150000;
 function pad(v){return String(v??'').trim()}function fit(v,n){v=pad(v);return v.length>n?v.slice(0,n):v}function field(label,value){return label.padEnd(11,' ')+': '+fit(value,18)}function centerLine(value,width=32){return ' '.repeat(Math.max(0,Math.floor((width-value.length)/2)))+value}
-function getData(){return {title:$('title').value,commodity:$('commodity').value,time:$('time').value,date:$('date').value,moisture:$('moisture').value,stack:$('stack').value,meter:$('meter').value,humidity:$('weatherHumidity').value==='--.-'?'00.0':$('weatherHumidity').value,temp:$('weatherTemp').value==='--.-'?'--.-':$('weatherTemp').value,sign:$('sign').value}}
-function slip(data=getData()){const lines=[centerLine('ORCA INSTRUMENTS'),' ',field('TITLE',data.title),field('COMMODITY',data.commodity),field('TIME',data.time||'--:--:--'),field('DATE',data.date||'--/--/--'),field('MOISTURE',pad(data.moisture)+'%'),field('LOTNO',data.stack),field('METER-NO',data.meter),field('HUMIDITY',data.humidity),field('TEMP',pad(data.temp)+'C'),' ','SIGN : '+fit(data.sign,20)];return lines.join('\r\n')}
-function updatePreview(data=getData()){$('preview-body').textContent=slip(data).split('\r\n').slice(2).join('\n')}
-function setDefaults(){const n=new Date();$('time').value=n.toTimeString().slice(0,5);$('date').value=String(n.getDate()).padStart(2,'0')+'/'+String(n.getMonth()+1).padStart(2,'0')+'/'+String(n.getFullYear()).slice(-2);updatePreview()}
+function getData(){
+ return {title:$('title').value,commodity:$('commodity').value,time:$('time').value,date:$('date').value,
+ moisture:$('moisture').value,stack:$('stack').value,meter:$('meter').value,
+ humidity:$('weatherHumidity').value==='--.-'?'00.0':$('weatherHumidity').value,
+ temp:$('weatherTemp').value==='--.-'?'--.-':$('weatherTemp').value,sign:$('sign')?.value||''};
+}
+function slip(data=getData()){
+ const lines=[centerLine('ORCA INSTRUMENTS'),' ',field('TITLE',data.title),field('COMMODITY',data.commodity),
+ field('TIME',data.time||'--:--:--'),field('DATE',data.date||'--/--/--'),field('MOISTURE',pad(data.moisture)+'%'),
+ field('LOTNO',data.stack),field('METER-NO',data.meter),field('HUMIDITY',data.humidity),
+ field('TEMP',pad(data.temp)+'C'),' ','SIGN : '+fit(data.sign,20)];
+ return lines.join('\r\n');
+}
+function updatePreview(data=getData()){$('preview-body').textContent=slip(data).split('\r\n').slice(2).join('\n');}
+function setDefaults(){
+ const n=new Date();$('time').value=n.toTimeString().slice(0,5);
+ $('date').value=String(n.getDate()).padStart(2,'0')+'/'+String(n.getMonth()+1).padStart(2,'0')+'/'+String(n.getFullYear()).slice(-2);
+}
 function readHistory(){try{const a=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function writeHistory(a){localStorage.setItem(HISTORY_KEY,JSON.stringify(a))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderHistory(){const list=$('historyList'),items=readHistory().sort((a,b)=>b.createdAt-a.createdAt);if(!items.length){list.innerHTML='<div class="empty">अभी कोई Slip History नहीं है। Update Slip से जानकारी भरें और Preview के नीचे Save दबाएँ।</div>';return}let html='',last='';for(const item of items){const day=item.date||'Date not set';if(day!==last){html+=`<div class="history-date">${esc(day)}</div>`;last=day}html+=`<div class="history-item"><div class="history-info"><strong>${esc(item.data?.commodity||'Moisture Slip')} · Stack ${esc(item.data?.stack||'-')}</strong><small>${esc(item.data?.time||'--:--')} · Moisture ${esc(item.data?.moisture||'-')}%</small></div><div class="history-actions"><button class="icon-btn" title="View" aria-label="View" data-action="view" data-id="${esc(item.id)}">👁️</button><button class="icon-btn" title="Print" aria-label="Print" data-action="print" data-id="${esc(item.id)}">🖨️</button><button class="icon-btn" title="Delete" aria-label="Delete" data-action="delete" data-id="${esc(item.id)}">🗑️</button></div></div>`}list.innerHTML=html}
 function addSlip(){const data=getData(),now=Date.now(),items=readHistory();items.push({id:String(now)+'_'+Math.random().toString(36).slice(2,8),createdAt:now,date:data.date||'Date not set',data});writeHistory(items);updatePreview(data);renderHistory();$('mainStatus').textContent='Slip History में सुरक्षित हो गई। पुरानी slips सुरक्षित हैं।';$('editor').classList.remove('open')}
-async function loadJsPDF(){if(window.jspdf?.jsPDF)return window.jspdf.jsPDF;await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('PDF library load नहीं हुई। Internet connection जाँचें।'));document.head.appendChild(s)});if(!window.jspdf?.jsPDF)throw new Error('PDF generator unavailable');return window.jspdf.jsPDF}
-async function downloadPdf(data=getData()){const JsPDF=await loadJsPDF(),body=slip(data).split('\r\n').slice(2),top=16,headingH=8,gap=7,lineH=5.2,bottom=8,pageH=top+headingH+gap+body.length*lineH+bottom;const doc=new JsPDF({orientation:'portrait',unit:'mm',format:[58,pageH],compress:true});doc.setTextColor(20,20,20);doc.setFont('courier','normal');doc.setFontSize(11);doc.setCharSpace(.55);doc.text('ORCA INSTRUMENTS',29,top+4,{align:'center'});doc.setCharSpace(0);doc.setFontSize(9.2);let y=top+headingH+gap;body.forEach(line=>{doc.text(line,3.5,y,{maxWidth:51.5});y+=lineH});const safe=(data.title||'ORCA').replace(/[^a-z0-9_-]/gi,'_'),date=(data.date||'slip').replaceAll('/','-');doc.save(`ORCA_${safe}_${date}_58mm.pdf`)}
-$('updateSlipBtn').onclick=()=>{$('editor').classList.toggle('open');if($('editor').classList.contains('open'))$('title').focus()};$('cancelEdit').onclick=()=>$('editor').classList.remove('open');$('updatePreviewBtn').onclick=()=>{updatePreview();$('editor').classList.remove('open');$('mainStatus').textContent='Slip Preview अपडेट हो गया है। Save दबाकर History में सुरक्षित करें।';};
-$('saveHistoryBtn').onclick=()=>{updatePreview();if(confirm('क्या आप इस Slip को History में Save करना चाहते हैं?'))addSlip();};
-$('printCurrentBtn').onclick=()=>{updatePreview();window.print();};
-document.querySelectorAll('#editor input,#editor select').forEach(e=>e.addEventListener('input',()=>updatePreview()));
-async function updateWeather(){const ws=$('weatherStatus');if(weatherBusy)return;weatherBusy=true;ws.textContent='Current temperature और humidity update हो रहे हैं…';try{if(!lastWeatherCoords){if(!navigator.geolocation)throw new Error('इस browser में location उपलब्ध नहीं है।');lastWeatherCoords=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(pos=>resolve({lat:pos.coords.latitude,lon:pos.coords.longitude}),err=>reject(new Error('Location permission दें: '+err.message)),{enableHighAccuracy:false,timeout:15000,maximumAge:120000}));}const {lat,lon}=lastWeatherCoords,url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m&timezone=auto`,r=await fetch(url);if(!r.ok)throw new Error('Weather service unavailable');const d=await r.json();const temp=Number(d.current.temperature_2m).toFixed(1),humidity=Number(d.current.relative_humidity_2m).toFixed(1);$('weatherTemp').value=temp;$('weatherHumidity').value=humidity;updatePreview();ws.textContent=`Updated: ${d.current.time||'अभी'} · अगला automatic update 2 मिनट 30 सेकंड में होगा।`;$('mainStatus').textContent=`Current weather: ${temp}°C · Humidity ${humidity}%`;}catch(e){ws.textContent='Weather update नहीं हुआ: '+e.message;}finally{weatherBusy=false;}}$('updateWeatherBtn').onclick=()=>{$('weatherPanel').style.display=$('weatherPanel').style.display==='none'?'block':'none';updateWeather();};$('refreshWeather').onclick=updateWeather;
-$('savePdf').onclick=async()=>{const b=$('savePdf');b.disabled=true;b.textContent='PDF बन रही है…';try{updatePreview();await downloadPdf()}catch(e){$('mainStatus').textContent='PDF download failed: '+e.message}finally{b.disabled=false;b.textContent='Download 58 mm PDF'}};
-function findItem(id){return readHistory().find(x=>x.id===id)}function showItem(item){currentView=item;$('modalPreviewBody').textContent=slip(item.data).split('\r\n').slice(2).join('\n');$('viewModal').classList.add('open')}
-$('historyList').addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;const item=findItem(b.dataset.id);if(!item)return;const action=b.dataset.action;if(action==='view')showItem(item);if(action==='print'){updatePreview(item.data);window.print();updatePreview()}if(action==='delete'&&confirm('क्या आप इस History Slip को Delete करना चाहते हैं?')){writeHistory(readHistory().filter(x=>x.id!==item.id));renderHistory()}});
-$('closeModal').onclick=()=>$('viewModal').classList.remove('open');$('viewModal').addEventListener('click',e=>{if(e.target===$('viewModal'))$('viewModal').classList.remove('open')});$('modalPrint').onclick=()=>{if(!currentView)return;updatePreview(currentView.data);window.print();updatePreview()};$('modalPdf').onclick=async()=>{if(!currentView)return;try{await downloadPdf(currentView.data)}catch(e){alert('PDF download failed: '+e.message)}};
-setDefaults();renderHistory();updateWeather();setInterval(updateWeather,WEATHER_REFRESH_MS);
+async function loadJsPDF(){
+ if(window.jspdf?.jsPDF)return window.jspdf.jsPDF;
+ const urls=['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js','https://unpkg.com/jspdf@2.5.2/dist/jspdf.umd.min.js'];
+ for(const url of urls){try{await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=url;s.onload=resolve;s.onerror=()=>{s.remove();reject(new Error('CDN unavailable'));};document.head.appendChild(s);});if(window.jspdf?.jsPDF)return window.jspdf.jsPDF;}catch(e){}}
+ throw new Error('PDF library load नहीं हुई। Internet चालू करके दोबारा कोशिश करें।');
+}
+async function downloadPdf(data){
+ const JsPDF=await loadJsPDF(),body=slip(data).split('\r\n').slice(2);
+ const top=16,headingH=8,gap=7,lineH=5.2,bottom=8,pageH=top+headingH+gap+body.length*lineH+bottom;
+ const doc=new JsPDF({orientation:'portrait',unit:'mm',format:[58,pageH],compress:true});
+ doc.setTextColor(20,20,20);doc.setFont('courier','normal');doc.setFontSize(11);doc.setCharSpace(.55);
+ doc.text('ORCA INSTRUMENTS',29,top+4,{align:'center'});doc.setCharSpace(0);doc.setFontSize(9.2);
+ let y=top+headingH+gap;body.forEach(line=>{doc.text(line,3.5,y,{maxWidth:51.5});y+=lineH;});
+ const safe=(data.title||'ORCA').replace(/[^a-z0-9_-]/gi,'_'),date=(data.date||'slip').replaceAll('/','-');
+ doc.save(`ORCA_${safe}_${date}_58mm.pdf`);
+}
+let previewData=null;let latestWeather=null;
+function loadDataIntoEditor(data){
+ $('title').value=data.title??'FCI';$('commodity').value=data.commodity??'2.RICE(SH.G)';
+ $('time').value=data.time??'';$('date').value=data.date??'';
+ $('moisture').value=data.moisture??'12.2';$('stack').value=data.stack??'0000';
+ $('meter').value=data.meter??'0000';$('weatherTemp').value=data.temp??'--.-';
+ $('weatherHumidity').value=latestWeather?.humidity??data.humidity??'--.-';$('weatherTemp').value=latestWeather?.temp??data.temp??'--.-';if($('sign'))$('sign').value=data.sign??'';
+}
+function refreshPreviewFromLastSaved(){
+ const items=readHistory().sort((a,b)=>b.createdAt-a.createdAt);
+ if(items.length){previewData=items[0].data;updatePreview(previewData);loadDataIntoEditor(previewData);
+  $('mainStatus').textContent='Last saved Slip Preview दिख रहा है। बदलाव के लिए Update Slip दबाएँ।';
+ }else{setDefaults();previewData=getData();updatePreview(previewData);$('mainStatus').textContent='आज की Date और current Time के साथ नया Slip Preview तैयार है।';}
+}
+$('updateSlipBtn').onclick=()=>{
+ $('editor').classList.toggle('open');
+ if($('editor').classList.contains('open')){if(previewData)loadDataIntoEditor(previewData);setDefaults();$('title').focus();}
+};
+$('cancelEdit').onclick=()=>{$('editor').classList.remove('open');if(previewData)updatePreview(previewData);};
+$('updatePreviewBtn').onclick=()=>{previewData=getData();updatePreview(previewData);$('editor').classList.remove('open');$('mainStatus').textContent='Preview अपडेट हो गया है। Save दबाकर History में सुरक्षित करें।';};
+$('saveHistoryBtn').onclick=()=>{
+ if(!previewData)previewData=getData();
+ if(confirm('क्या आप इस Preview Slip को History में Save करना चाहते हैं?')){
+  const now=Date.now(),items=readHistory(),saved={...previewData};
+  items.push({id:String(now)+'_'+Math.random().toString(36).slice(2,8),createdAt:now,date:saved.date||'Date not set',data:saved});
+  try{writeHistory(items);previewData=saved;updatePreview(saved);renderHistory();$('mainStatus').textContent='Slip History में सुरक्षित हो गई। पुरानी slips सुरक्षित हैं।';}
+  catch(e){alert('History Save नहीं हुई। Browser storage full हो सकता है।');}
+ }
+};
+$('printCurrentBtn').onclick=()=>{if(previewData){updatePreview(previewData);window.print();}};
+async function updateWeather(){
+ const ws=$('weatherStatus');if(weatherBusy)return;weatherBusy=true;ws.textContent='Current temperature और humidity update हो रहे हैं…';
+ try{
+  if(!lastWeatherCoords){if(!navigator.geolocation)throw new Error('Location उपलब्ध नहीं है।');lastWeatherCoords=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(pos=>resolve({lat:pos.coords.latitude,lon:pos.coords.longitude}),err=>reject(new Error('Location permission दें: '+err.message)),{enableHighAccuracy:false,timeout:15000,maximumAge:120000}));}
+  const {lat,lon}=lastWeatherCoords,url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m&timezone=auto`,r=await fetch(url);
+  if(!r.ok)throw new Error('Weather service unavailable');const d=await r.json();
+  $('weatherTemp').value=Number(d.current.temperature_2m).toFixed(1);$('weatherHumidity').value=Number(d.current.relative_humidity_2m).toFixed(1);latestWeather={temp:$('weatherTemp').value,humidity:$('weatherHumidity').value};
+  ws.textContent=`Updated: ${d.current.time||'अभी'} · Weather values update हो गए। Preview बदलने के लिए Update Preview दबाएँ।`;
+  $('editorStatus').textContent='Temperature और Humidity अपडेट हो गए हैं।';
+ }catch(e){ws.textContent='Weather update नहीं हुआ: '+e.message;}finally{weatherBusy=false;}
+}
+$('updateWeatherBtn').onclick=()=>{$('weatherPanel').style.display=$('weatherPanel').style.display==='none'?'block':'none';if($('weatherPanel').style.display==='block')updateWeather();};
+$('refreshWeather').onclick=updateWeather;
+function findItem(id){return readHistory().find(x=>x.id===id)}
+function showItem(item){currentView=item;$('modalPreviewBody').textContent=slip(item.data).split('\r\n').slice(2).join('\n');$('viewModal').classList.add('open');}
+$('historyList').addEventListener('click',e=>{
+ const btn=e.target.closest('button[data-action]');if(!btn)return;const item=findItem(btn.dataset.id);if(!item)return;
+ const action=btn.dataset.action;if(action==='view')showItem(item);
+ if(action==='print'){updatePreview(item.data);window.print();if(previewData)updatePreview(previewData);}
+ if(action==='delete'&&confirm('क्या आप इस History Slip को Delete करना चाहते हैं?')){writeHistory(readHistory().filter(x=>x.id!==item.id));renderHistory();}
+});
+$('closeModal').onclick=()=>$('viewModal').classList.remove('open');
+$('viewModal').addEventListener('click',e=>{if(e.target===$('viewModal'))$('viewModal').classList.remove('open')});
+$('modalPrint').onclick=()=>{if(currentView){updatePreview(currentView.data);window.print();if(previewData)updatePreview(previewData);}};
+$('modalPdf').onclick=async()=>{
+ if(!currentView)return;const btn=$('modalPdf'),old=btn.textContent;btn.disabled=true;btn.textContent='PDF बन रही है…';
+ try{await downloadPdf(currentView.data);}catch(e){alert('PDF download failed: '+e.message);}finally{btn.disabled=false;btn.textContent=old;}
+};
+setDefaults();refreshPreviewFromLastSaved();renderHistory();updateWeather();setInterval(updateWeather,WEATHER_REFRESH_MS);
 </script></body></html>
