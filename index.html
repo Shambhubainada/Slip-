@@ -80,7 +80,7 @@ async function downloadPdf(data){
  const top=16,headingH=8,gap=7,lineH=5.2,bottom=8,pageH=top+headingH+gap+body.length*lineH+bottom;
  const doc=new JsPDF({orientation:'portrait',unit:'mm',format:[58,pageH],compress:true});
  doc.setTextColor(20,20,20);doc.setFont('courier','normal');doc.setFontSize(11);doc.setCharSpace(.55);
- doc.text('ORCA INSTRUMENTS',29,top+4,{align:'center'});doc.setCharSpace(0);doc.setFontSize(9.2);
+ doc.text('ORCA INSTRUMENTS',3.5,top+4);doc.setCharSpace(0);doc.setFontSize(9.2);
  let y=top+headingH+gap;body.forEach(line=>{doc.text(line,3.5,y,{maxWidth:51.5});y+=lineH;});
  const safe=(data.title||'ORCA').replace(/[^a-z0-9_-]/gi,'_'),date=(data.date||'slip').replaceAll('/','-');
  doc.save(`ORCA_${safe}_${date}_58mm.pdf`);
