@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b5d">
 <title>ORCA Moisture Slip</title>
@@ -18,22 +18,22 @@ button{border:0;border-radius:9px;padding:12px 14px;font-size:15px;font-weight:7
 <body><div class="wrap">
 <header><h1>ORCA INSTRUMENTS</h1><p>Moisture Slip</p></header>
 <div class="home-actions"><button class="primary" id="updateSlipBtn">Update Slip</button><button class="dark" id="updateWeatherBtn">Update Weather</button></div>
-<div class="status" id="mainStatus">Slip details अपडेट करने के लिए Update Slip दबाएँ।</div>
-<section class="card" id="weatherPanel" style="display:none"><h3 style="margin:0 0 8px">Current Weather</h3><div class="grid"><div><label>Temperature (°C)</label><input id="weatherTemp" readonly value="--.-"></div><div><label>Humidity (%)</label><input id="weatherHumidity" readonly value="--.-"></div></div><button class="primary" id="refreshWeather" style="width:100%;margin-top:12px">Update Temperature & Humidity</button><div class="status" id="weatherStatus">Weather अभी update नहीं हुआ है।</div></section>
+<div class="status" id="mainStatus">Press Update Slip to enter slip details.</div>
+<section class="card" id="weatherPanel" style="display:none"><h3 style="margin:0 0 8px">Current Weather</h3><div class="grid"><div><label>Temperature (°C)</label><input id="weatherTemp" readonly value="--.-"></div><div><label>Humidity (%)</label><input id="weatherHumidity" readonly value="--.-"></div></div><button class="primary" id="refreshWeather" style="width:100%;margin-top:12px">Update Temperature & Humidity</button><div class="status" id="weatherStatus">Weather has not been updated yet.</div></section>
 <section class="card editor" id="editor">
 <h3 style="margin:0 0 8px">Slip Details</h3><div class="grid">
 <div><label>Title</label><input id="title" value="FCI"></div><div><label>Commodity</label><select id="commodity"><option>2.RICE(SH.G)</option><option>1.RICE(LN.G)</option><option>7.WHEAT</option></select></div>
 <div><label>Time</label><input id="time" type="time"></div><div><label>Date</label><input id="date" type="text" placeholder="DD/MM/YY"></div>
 <div><label>Moisture (%)</label><input id="moisture" value="12.2"></div><div><label>Stack No.</label><input id="stack" value="0000"></div>
 <div><label>Meter No.</label><input id="meter" value="0000"></div><div><label>Signature text (optional)</label><input id="sign" value=""></div></div>
-<div class="editor-actions"><button class="light" id="cancelEdit">Close</button><button class="primary" id="updatePreviewBtn">Update Preview</button></div><div class="status" id="editorStatus">मौसम अपडेट के लिए ऊपर Update Weather दबाएँ।</div>
+<div class="editor-actions"><button class="light" id="cancelEdit">Close</button><button class="primary" id="updatePreviewBtn">Update Preview</button></div><div class="status" id="editorStatus">Press Update Weather above to refresh weather.</div>
 </section>
-<section class="card"><h3 style="margin:0 0 10px">Slip Preview – 58 mm</h3><div class="paper-wrap"><div class="paper-title">58 mm THERMAL PAPER</div><div id="preview"><div class="receipt-heading">ORCA INSTRUMENTS</div><pre id="preview-body"></pre></div></div><div class="preview-actions" style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><button class="primary" id="saveHistoryBtn">💾 Save</button><button class="dark" id="printCurrentBtn">🖨️ Print</button></div><p class="note">Save दबाने पर पुष्टि के बाद यह स्लिप Date-wise History में सुरक्षित हो जाएगी।</p></section>
+<section class="card"><h3 style="margin:0 0 10px">Slip Preview – 58 mm</h3><div class="paper-wrap"><div class="paper-title">58 mm THERMAL PAPER</div><div id="preview"><div class="receipt-heading">ORCA INSTRUMENTS</div><pre id="preview-body"></pre></div></div><div class="preview-actions" style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><button class="primary" id="saveHistoryBtn">💾 Save</button><button class="dark" id="printCurrentBtn">🖨️ Print</button></div><p class="note">After confirmation, Save stores this slip in Date-wise History.</p></section>
 <section class="card"><h3 style="margin:0 0 8px">Date-wise Slip History</h3><div id="historyList"></div></section>
 </div>
 <div class="modal" id="viewModal"><div class="modal-box"><div class="modal-head"><h3>Slip View</h3><button class="icon-btn" id="closeModal" aria-label="Close">✕</button></div><div class="modal-paper"><div id="modalPreview"><div class="receipt-heading">ORCA INSTRUMENTS</div><pre id="modalPreviewBody" style="font:400 12px/1.68 'Courier New',monospace;white-space:pre;margin:0;padding-left:3mm"></pre></div></div><div class="modal-actions"><button class="light" id="modalPrint">🖨️ Print</button><button class="primary" id="modalPdf">Download PDF</button></div></div></div>
 <script>
-const $=id=>document.getElementById(id);const HISTORY_KEY='orca_moisture_slip_history_v1';let currentView=null;let weatherBusy=false;let lastWeatherCoords=null;const WEATHER_REFRESH_MS=150000;
+const $=id=>document.getElementById(id);const HISTORY_KEY='orca_moisture_slip_history_v1';const WEATHER_KEY='orca_moisture_slip_weather_v1';let currentView=null;let weatherBusy=false;let lastWeatherCoords=null;const WEATHER_REFRESH_MS=150000;
 function pad(v){return String(v??'').trim()}function fit(v,n){v=pad(v);return v.length>n?v.slice(0,n):v}function field(label,value){return label.padEnd(11,' ')+': '+fit(value,18)}function centerLine(value,width=32){return ' '.repeat(Math.max(0,Math.floor((width-value.length)/2)))+value}
 function getData(){
  return {title:$('title').value,commodity:$('commodity').value,time:$('time').value,date:$('date').value,
@@ -53,16 +53,27 @@ function setDefaults(){
  const n=new Date();$('time').value=n.toTimeString().slice(0,5);
  $('date').value=String(n.getDate()).padStart(2,'0')+'/'+String(n.getMonth()+1).padStart(2,'0')+'/'+String(n.getFullYear()).slice(-2);
 }
+
+function readLastWeather(){try{return JSON.parse(localStorage.getItem(WEATHER_KEY)||'null')}catch(e){return null}}
+function saveLastWeather(value){try{localStorage.setItem(WEATHER_KEY,JSON.stringify(value))}catch(e){}}
+function formatWeatherTime(value){const d=new Date(value);return Number.isNaN(d.getTime())?'Time unavailable':d.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})}
+function applyLastWeather(){
+ const saved=readLastWeather();if(!saved)return;
+ $('weatherTemp').value=saved.temp??'--.-';$('weatherHumidity').value=saved.humidity??'--.-';
+ latestWeather={temp:$('weatherTemp').value,humidity:$('weatherHumidity').value,updatedAt:saved.updatedAt};
+ $('weatherStatus').textContent=`Last updated: ${formatWeatherTime(saved.updatedAt)} · Temperature: ${saved.temp} °C · Humidity: ${saved.humidity}%`;
+}
+
 function readHistory(){try{const a=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function writeHistory(a){localStorage.setItem(HISTORY_KEY,JSON.stringify(a))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderHistory(){const list=$('historyList'),items=readHistory().sort((a,b)=>b.createdAt-a.createdAt);if(!items.length){list.innerHTML='<div class="empty">अभी कोई Slip History नहीं है। Update Slip से जानकारी भरें और Preview के नीचे Save दबाएँ।</div>';return}let html='',last='';for(const item of items){const day=item.date||'Date not set';if(day!==last){html+=`<div class="history-date">${esc(day)}</div>`;last=day}html+=`<div class="history-item"><div class="history-info"><strong>${esc(item.data?.commodity||'Moisture Slip')} · Stack ${esc(item.data?.stack||'-')}</strong><small>${esc(item.data?.time||'--:--')} · Moisture ${esc(item.data?.moisture||'-')}%</small></div><div class="history-actions"><button class="icon-btn" title="View" aria-label="View" data-action="view" data-id="${esc(item.id)}">👁️</button><button class="icon-btn" title="Print" aria-label="Print" data-action="print" data-id="${esc(item.id)}">🖨️</button><button class="icon-btn" title="Delete" aria-label="Delete" data-action="delete" data-id="${esc(item.id)}">🗑️</button></div></div>`}list.innerHTML=html}
-function addSlip(){const data=getData(),now=Date.now(),items=readHistory();items.push({id:String(now)+'_'+Math.random().toString(36).slice(2,8),createdAt:now,date:data.date||'Date not set',data});writeHistory(items);updatePreview(data);renderHistory();$('mainStatus').textContent='Slip History में सुरक्षित हो गई। पुरानी slips सुरक्षित हैं।';$('editor').classList.remove('open')}
+function renderHistory(){const list=$('historyList'),items=readHistory().sort((a,b)=>b.createdAt-a.createdAt);if(!items.length){list.innerHTML='<div class="empty">No slip history yet. Enter details using Update Slip and press Save below the preview.</div>';return}let html='',last='';for(const item of items){const day=item.date||'Date not set';if(day!==last){html+=`<div class="history-date">${esc(day)}</div>`;last=day}html+=`<div class="history-item"><div class="history-info"><strong>${esc(item.data?.commodity||'Moisture Slip')} · Stack ${esc(item.data?.stack||'-')}</strong><small>${esc(item.data?.time||'--:--')} · Moisture ${esc(item.data?.moisture||'-')}%</small></div><div class="history-actions"><button class="icon-btn" title="View" aria-label="View" data-action="view" data-id="${esc(item.id)}">👁️</button><button class="icon-btn" title="Print" aria-label="Print" data-action="print" data-id="${esc(item.id)}">🖨️</button><button class="icon-btn" title="Delete" aria-label="Delete" data-action="delete" data-id="${esc(item.id)}">🗑️</button></div></div>`}list.innerHTML=html}
+function addSlip(){const data=getData(),now=Date.now(),items=readHistory();items.push({id:String(now)+'_'+Math.random().toString(36).slice(2,8),createdAt:now,date:data.date||'Date not set',data});writeHistory(items);updatePreview(data);renderHistory();$('mainStatus').textContent='Slip saved to History. Previous slips are preserved.';$('editor').classList.remove('open')}
 async function loadJsPDF(){
  if(window.jspdf?.jsPDF)return window.jspdf.jsPDF;
  const urls=['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js','https://unpkg.com/jspdf@2.5.2/dist/jspdf.umd.min.js'];
  for(const url of urls){try{await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=url;s.onload=resolve;s.onerror=()=>{s.remove();reject(new Error('CDN unavailable'));};document.head.appendChild(s);});if(window.jspdf?.jsPDF)return window.jspdf.jsPDF;}catch(e){}}
- throw new Error('PDF library load नहीं हुई। Internet चालू करके दोबारा कोशिश करें।');
+ throw new Error('PDF library could not be loaded. Check your internet connection and try again.');
 }
 async function downloadPdf(data){
  const JsPDF=await loadJsPDF(),body=slip(data).split('\r\n').slice(2);
@@ -85,37 +96,41 @@ function loadDataIntoEditor(data){
 function refreshPreviewFromLastSaved(){
  const items=readHistory().sort((a,b)=>b.createdAt-a.createdAt);
  if(items.length){previewData=items[0].data;updatePreview(previewData);loadDataIntoEditor(previewData);
-  $('mainStatus').textContent='Last saved Slip Preview दिख रहा है। बदलाव के लिए Update Slip दबाएँ।';
- }else{setDefaults();previewData=getData();updatePreview(previewData);$('mainStatus').textContent='आज की Date और current Time के साथ नया Slip Preview तैयार है।';}
+  $('mainStatus').textContent='Showing the last saved slip preview. Press Update Slip to make changes.';
+ }else{setDefaults();previewData=getData();updatePreview(previewData);$('mainStatus').textContent='A new slip preview is ready with today's date and current time.';}
 }
 $('updateSlipBtn').onclick=()=>{
  $('editor').classList.toggle('open');
  if($('editor').classList.contains('open')){if(previewData)loadDataIntoEditor(previewData);setDefaults();$('title').focus();}
 };
 $('cancelEdit').onclick=()=>{$('editor').classList.remove('open');if(previewData)updatePreview(previewData);};
-$('updatePreviewBtn').onclick=()=>{previewData=getData();updatePreview(previewData);$('editor').classList.remove('open');$('mainStatus').textContent='Preview अपडेट हो गया है। Save दबाकर History में सुरक्षित करें।';};
+$('updatePreviewBtn').onclick=()=>{previewData=getData();updatePreview(previewData);$('editor').classList.remove('open');$('mainStatus').textContent='Preview updated. Press Save to store it in History.';};
 $('saveHistoryBtn').onclick=()=>{
  if(!previewData)previewData=getData();
- if(confirm('क्या आप इस Preview Slip को History में Save करना चाहते हैं?')){
+ if(confirm('Do you want to save this preview slip to History?')){
   const now=Date.now(),items=readHistory(),saved={...previewData};
   items.push({id:String(now)+'_'+Math.random().toString(36).slice(2,8),createdAt:now,date:saved.date||'Date not set',data:saved});
-  try{writeHistory(items);previewData=saved;updatePreview(saved);renderHistory();$('mainStatus').textContent='Slip History में सुरक्षित हो गई। पुरानी slips सुरक्षित हैं।';}
-  catch(e){alert('History Save नहीं हुई। Browser storage full हो सकता है।');}
+  try{writeHistory(items);previewData=saved;updatePreview(saved);renderHistory();$('mainStatus').textContent='Slip saved to History. Previous slips are preserved.';}
+  catch(e){alert('History could not be saved. Browser storage may be full.');}
  }
 };
 $('printCurrentBtn').onclick=()=>{if(previewData){updatePreview(previewData);window.print();}};
 async function updateWeather(){
- const ws=$('weatherStatus');if(weatherBusy)return;weatherBusy=true;ws.textContent='Current temperature और humidity update हो रहे हैं…';
+ const ws=$('weatherStatus');if(weatherBusy)return;weatherBusy=true;ws.textContent='Updating current temperature and humidity…';
  try{
-  if(!lastWeatherCoords){if(!navigator.geolocation)throw new Error('Location उपलब्ध नहीं है।');lastWeatherCoords=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(pos=>resolve({lat:pos.coords.latitude,lon:pos.coords.longitude}),err=>reject(new Error('Location permission दें: '+err.message)),{enableHighAccuracy:false,timeout:15000,maximumAge:120000}));}
+  if(!lastWeatherCoords){if(!navigator.geolocation)throw new Error('Location is unavailable.');lastWeatherCoords=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(pos=>resolve({lat:pos.coords.latitude,lon:pos.coords.longitude}),err=>reject(new Error('Allow location permission: '+err.message)),{enableHighAccuracy:false,timeout:15000,maximumAge:120000}));}
   const {lat,lon}=lastWeatherCoords,url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m&timezone=auto`,r=await fetch(url);
   if(!r.ok)throw new Error('Weather service unavailable');const d=await r.json();
-  $('weatherTemp').value=Number(d.current.temperature_2m).toFixed(1);$('weatherHumidity').value=Number(d.current.relative_humidity_2m).toFixed(1);latestWeather={temp:$('weatherTemp').value,humidity:$('weatherHumidity').value};
-  ws.textContent=`Updated: ${d.current.time||'अभी'} · Weather values update हो गए। Preview बदलने के लिए Update Preview दबाएँ।`;
-  $('editorStatus').textContent='Temperature और Humidity अपडेट हो गए हैं।';
- }catch(e){ws.textContent='Weather update नहीं हुआ: '+e.message;}finally{weatherBusy=false;}
+  const temp=Number(d.current.temperature_2m).toFixed(1),humidity=Number(d.current.relative_humidity_2m).toFixed(1),updatedAt=new Date().toISOString();
+  $('weatherTemp').value=temp;$('weatherHumidity').value=humidity;
+  latestWeather={temp,humidity,updatedAt};saveLastWeather(latestWeather);
+  ws.textContent=`Last updated: ${formatWeatherTime(updatedAt)} · Temperature: ${temp} °C · Humidity: ${humidity}%`;
+  $('editorStatus').textContent='Temperature and humidity updated.';
+  const base=previewData||getData();previewData={...base,temp,humidity};updatePreview(previewData);
+  $('mainStatus').textContent=`Weather updated: ${formatWeatherTime(updatedAt)} · ${temp} °C · ${humidity}% humidity.`;
+ }catch(e){ws.textContent='Weather update failed: '+e.message;}finally{weatherBusy=false;}
 }
-$('updateWeatherBtn').onclick=()=>{$('weatherPanel').style.display=$('weatherPanel').style.display==='none'?'block':'none';if($('weatherPanel').style.display==='block')updateWeather();};
+$('updateWeatherBtn').onclick=()=>{$('weatherPanel').style.display=$('weatherPanel').style.display==='none'?'block':'none';if($('weatherPanel').style.display==='block'){applyLastWeather();updateWeather();}};
 $('refreshWeather').onclick=updateWeather;
 function findItem(id){return readHistory().find(x=>x.id===id)}
 function showItem(item){currentView=item;$('modalPreviewBody').textContent=slip(item.data).split('\r\n').slice(2).join('\n');$('viewModal').classList.add('open');}
@@ -123,14 +138,14 @@ $('historyList').addEventListener('click',e=>{
  const btn=e.target.closest('button[data-action]');if(!btn)return;const item=findItem(btn.dataset.id);if(!item)return;
  const action=btn.dataset.action;if(action==='view')showItem(item);
  if(action==='print'){updatePreview(item.data);window.print();if(previewData)updatePreview(previewData);}
- if(action==='delete'&&confirm('क्या आप इस History Slip को Delete करना चाहते हैं?')){writeHistory(readHistory().filter(x=>x.id!==item.id));renderHistory();}
+ if(action==='delete'&&confirm('Do you want to delete this history slip?')){writeHistory(readHistory().filter(x=>x.id!==item.id));renderHistory();}
 });
 $('closeModal').onclick=()=>$('viewModal').classList.remove('open');
 $('viewModal').addEventListener('click',e=>{if(e.target===$('viewModal'))$('viewModal').classList.remove('open')});
 $('modalPrint').onclick=()=>{if(currentView){updatePreview(currentView.data);window.print();if(previewData)updatePreview(previewData);}};
 $('modalPdf').onclick=async()=>{
- if(!currentView)return;const btn=$('modalPdf'),old=btn.textContent;btn.disabled=true;btn.textContent='PDF बन रही है…';
+ if(!currentView)return;const btn=$('modalPdf'),old=btn.textContent;btn.disabled=true;btn.textContent='Generating PDF…';
  try{await downloadPdf(currentView.data);}catch(e){alert('PDF download failed: '+e.message);}finally{btn.disabled=false;btn.textContent=old;}
 };
-setDefaults();refreshPreviewFromLastSaved();renderHistory();updateWeather();setInterval(updateWeather,WEATHER_REFRESH_MS);
+setDefaults();applyLastWeather();refreshPreviewFromLastSaved();if(latestWeather){const base=previewData||getData();previewData={...base,temp:latestWeather.temp,humidity:latestWeather.humidity};updatePreview(previewData);}renderHistory();updateWeather();setInterval(updateWeather,WEATHER_REFRESH_MS);
 </script></body></html>
