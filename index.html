@@ -97,7 +97,7 @@ function refreshPreviewFromLastSaved(){
  const items=readHistory().sort((a,b)=>b.createdAt-a.createdAt);
  if(items.length){previewData=items[0].data;updatePreview(previewData);loadDataIntoEditor(previewData);
   $('mainStatus').textContent='Showing the last saved slip preview. Press Update Slip to make changes.';
- }else{setDefaults();previewData=getData();updatePreview(previewData);$('mainStatus').textContent='A new slip preview is ready with today's date and current time.';}
+ }else{setDefaults();previewData=getData();updatePreview(previewData);$('mainStatus').textContent="A new slip preview is ready with today's date and current time.";}
 }
 $('updateSlipBtn').onclick=()=>{
  $('editor').classList.toggle('open');
