@@ -23,7 +23,7 @@ button{border:0;border-radius:9px;padding:12px 14px;font-size:15px;font-weight:7
 <section class="card editor" id="editor">
 <h3 style="margin:0 0 8px">Slip Details</h3><div class="grid">
 <div><label>Title</label><input id="title" value="FCI"></div><div><label>Commodity</label><select id="commodity"><option>2.RICE(SH.G)</option><option>1.RICE(LN.G)</option><option>7.WHEAT</option></select></div>
-<div><label>Time</label><input id="time" type="time"></div><div><label>Date</label><input id="date" type="text" placeholder="DD/MM/YY"></div>
+<div><label>Time</label><input id="time" type="time"></div><div><label>Date</label><input id="date" type="date"></div>
 <div><label>Moisture (%)</label><input id="moisture" value="12.2"></div><div><label>Stack No.</label><input id="stack" value="0000"></div>
 <div><label>Meter No.</label><input id="meter" value="0000"></div><div><label>Signature text (optional)</label><input id="sign" value=""></div></div>
 <div class="editor-actions"><button class="light" id="cancelEdit">Close</button><button class="primary" id="updatePreviewBtn">Update Preview</button></div><div class="status" id="editorStatus">Press Update Weather above to refresh weather.</div>
@@ -36,7 +36,7 @@ button{border:0;border-radius:9px;padding:12px 14px;font-size:15px;font-weight:7
 const $=id=>document.getElementById(id);const HISTORY_KEY='orca_moisture_slip_history_v1';const WEATHER_KEY='orca_moisture_slip_weather_v1';let currentView=null;let weatherBusy=false;let lastWeatherCoords=null;const WEATHER_REFRESH_MS=150000;
 function pad(v){return String(v??'').trim()}function fit(v,n){v=pad(v);return v.length>n?v.slice(0,n):v}function field(label,value){return label.padEnd(11,' ')+': '+fit(value,18)}function centerLine(value,width=32){return ' '.repeat(Math.max(0,Math.floor((width-value.length)/2)))+value}
 function getData(){
- return {title:$('title').value,commodity:$('commodity').value,time:$('time').value,date:$('date').value,
+ return {title:$('title').value,commodity:$('commodity').value,time:$('time').value,date:$('date').value?(()=>{const [y,m,d]=$('date').value.split('-');return d+'/'+m+'/'+y.slice(-2)})():'',
  moisture:$('moisture').value,stack:$('stack').value,meter:$('meter').value,
  humidity:$('weatherHumidity').value==='--.-'?'00.0':$('weatherHumidity').value,
  temp:$('weatherTemp').value==='--.-'?'--.-':$('weatherTemp').value,sign:$('sign')?.value||''};
@@ -51,7 +51,7 @@ function slip(data=getData()){
 function updatePreview(data=getData()){$('preview-body').textContent=slip(data).split('\r\n').slice(2).join('\n');}
 function setDefaults(){
  const n=new Date();$('time').value=n.toTimeString().slice(0,5);
- $('date').value=String(n.getDate()).padStart(2,'0')+'/'+String(n.getMonth()+1).padStart(2,'0')+'/'+String(n.getFullYear()).slice(-2);
+ $('date').value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
 }
 
 function readLastWeather(){try{return JSON.parse(localStorage.getItem(WEATHER_KEY)||'null')}catch(e){return null}}
