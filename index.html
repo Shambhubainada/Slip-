@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b5d">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b5d"><meta name="description" content="Moisture Slip"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/moisture-slip-192.png"><link rel="apple-touch-icon" href="icons/moisture-slip-192.png">
 <title>ORCA Moisture Slip</title>
 <style>
 :root{font-family:Arial,sans-serif;color:#17212b;background:#f3f6f9}*{box-sizing:border-box}body{margin:0;padding:12px}.wrap{max-width:620px;margin:auto}
@@ -10,14 +10,14 @@ header{background:#123b5d;color:#fff;padding:17px;border-radius:14px;text-align:
 button{border:0;border-radius:9px;padding:12px 14px;font-size:15px;font-weight:700;cursor:pointer}.primary{background:#1267a5;color:#fff}.dark{background:#243746;color:#fff}.light{background:#e8eef3;color:#17212b}.danger{background:#fdeaea;color:#a51e25}.icon-btn{padding:8px 10px;min-width:40px;font-size:19px;background:#edf2f6;color:#17212b}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}label{display:block;font-size:13px;font-weight:700;margin:9px 0 5px}input,select{width:100%;padding:11px;border:1px solid #c7d2dc;border-radius:8px;font-size:16px;background:#fff}.editor{display:none}.editor.open{display:block}.editor-actions{display:flex;gap:9px;margin-top:12px}.editor-actions button{flex:1}
 .paper-wrap{background:#e9edf0;padding:12px;border-radius:9px;overflow-x:auto}.paper-title{text-align:center;font:700 12px 'Courier New',monospace;margin-bottom:10px}#preview{background:#fff;color:#111;padding:16mm 2mm 3mm;width:58mm;min-height:0;margin:0 auto;overflow:visible;box-shadow:0 1px 7px #0002}.receipt-heading{font:500 14px 'Courier New',monospace;letter-spacing:1.2px;text-align:center;white-space:nowrap;margin:0 0 8mm;transform:scaleX(.96)}#preview-body{font:400 12px/1.68 'Courier New',monospace;white-space:pre;margin:0;padding:0 0 0 3mm;letter-spacing:.05px}.preview-actions{margin-top:12px}
-.note{font-size:12px;color:#526270;line-height:1.5}.history-date{font-weight:700;color:#123b5d;margin:12px 0 7px}.history-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid #e5ebf0}.history-info{min-width:0;flex:1}.history-info strong{display:block;font-size:14px}.history-info small{display:block;color:#657482;margin-top:3px}.history-actions{display:flex;gap:5px;flex-shrink:0}.empty{text-align:center;color:#6b7782;padding:18px 5px;font-size:14px}.status{font-size:12px;margin-top:8px;color:#526270;line-height:1.4}
+.note{font-size:12px;color:#526270;line-height:1.5}.history-date{font-weight:700;color:#123b5d;margin:12px 0 7px}.history-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid #e5ebf0}.history-info{min-width:0;flex:1}.history-info strong{display:block;font-size:14px}.history-info small{display:block;color:#657482;margin-top:3px}.history-actions{display:flex;gap:5px;flex-shrink:0}.empty{text-align:center;color:#6b7782;padding:18px 5px;font-size:14px}.filter-active{outline:2px solid #79b8e3;outline-offset:1px}.status{font-size:12px;margin-top:8px;color:#526270;line-height:1.4}
 .modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;padding:16px;overflow:auto}.modal.open{display:block}.modal-box{max-width:440px;margin:25px auto;background:white;border-radius:14px;padding:14px}.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.modal-head h3{margin:0}.modal-paper{background:#e9edf0;padding:10px;overflow:auto}.modal-actions{display:flex;gap:8px;margin-top:12px}.modal-actions button{flex:1}
 @media(max-width:380px){.grid{grid-template-columns:1fr}.home-actions{grid-template-columns:1fr 1fr}.history-actions{gap:3px}.icon-btn{min-width:36px;padding:7px}}
 @media print{@page{size:58mm auto;margin:0}html,body{margin:0!important;padding:0!important;width:58mm!important;background:#fff!important}body *{visibility:hidden!important}#preview,#preview *{visibility:visible!important}#preview{position:absolute;left:0;top:0;width:58mm!important;margin:0!important;padding:16mm 2mm 3mm!important;box-shadow:none!important;overflow:visible!important;break-inside:avoid}}
 </style></head>
 <body><div class="wrap">
-<header><h1>ORCA INSTRUMENTS</h1><p>Moisture Slip</p></header>
-<div class="home-actions"><button class="primary" id="updateSlipBtn">Update Slip</button><button class="dark" id="updateWeatherBtn">Update Weather</button></div>
+<header><h1>MOISTURE SLIP</h1><p>ORCA Instruments</p></header>
+<div class="home-actions"><button class="primary" id="updateSlipBtn">Update Slip</button><button class="dark" id="updateWeatherBtn">Update Weather</button></div><button class="light" id="installAppBtn" style="width:100%;margin-top:9px">＋ Create Shortcut / Install App</button>
 <div class="status" id="mainStatus">Press Update Slip to enter slip details.</div>
 <section class="card" id="weatherPanel" style="display:none"><h3 style="margin:0 0 8px">Current Weather</h3><div class="grid"><div><label>Temperature (°C)</label><input id="weatherTemp" readonly value="--.-"></div><div><label>Humidity (%)</label><input id="weatherHumidity" readonly value="--.-"></div></div><button class="primary" id="refreshWeather" style="width:100%;margin-top:12px">Update Temperature & Humidity</button><div class="status" id="weatherStatus">Weather has not been updated yet.</div></section>
 <section class="card editor" id="editor">
@@ -29,21 +29,18 @@ button{border:0;border-radius:9px;padding:12px 14px;font-size:15px;font-weight:7
 <div class="editor-actions"><button class="light" id="cancelEdit">Close</button><button class="primary" id="updatePreviewBtn">Update Preview</button></div><div class="status" id="editorStatus">Press Update Weather above to refresh weather.</div>
 </section>
 <section class="card"><h3 style="margin:0 0 10px">Slip Preview – 58 mm</h3><div class="paper-wrap"><div class="paper-title">58 mm THERMAL PAPER</div><div id="preview"><div class="receipt-heading">ORCA INSTRUMENTS</div><pre id="preview-body"></pre></div></div><div class="preview-actions" style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><button class="primary" id="saveHistoryBtn">💾 Save</button><button class="dark" id="printCurrentBtn">🖨️ Print</button></div><p class="note">After confirmation, Save stores this slip in Date-wise History.</p></section>
-<section class="card"><h3 style="margin:0 0 8px">Date-wise Slip History</h3><label for="historyDate">Select Date</label><input id="historyDate" type="date"><div id="historyList"></div></section>
+<section class="card"><h3 style="margin:0 0 8px">Date-wise Slip History</h3>
+<div class="home-actions" style="margin-top:8px"><button class="primary" id="selectDateToggle" aria-expanded="false">Select Date</button><button class="dark" id="allSlipsBtn">All Slips</button></div>
+<div id="dateFilterPanel" style="display:none;margin-top:10px"><label for="historyDate">Choose Date</label><input id="historyDate" type="date"></div>
+<div style="display:flex;justify-content:flex-end;margin-top:9px"><button class="danger" id="deleteAllSlipsBtn">🗑️ Delete All Slips</button></div>
+<div id="historyList"></div></section>
 </div>
 <div class="modal" id="viewModal"><div class="modal-box"><div class="modal-head"><h3>Slip View</h3><button class="icon-btn" id="closeModal" aria-label="Close">✕</button></div><div class="modal-paper"><div id="modalPreview"><div class="receipt-heading">ORCA INSTRUMENTS</div><pre id="modalPreviewBody" style="font:400 12px/1.68 'Courier New',monospace;white-space:pre;margin:0;padding-left:3mm"></pre></div></div><div class="modal-actions"><button class="light" id="modalPrint">🖨️ Print</button><button class="primary" id="modalPdf">Download PDF</button></div></div></div>
 <script>
 const $=id=>document.getElementById(id);const HISTORY_KEY='orca_moisture_slip_history_v1';const WEATHER_KEY='orca_moisture_slip_weather_v1';let currentView=null;let weatherBusy=false;let lastWeatherCoords=null;const WEATHER_REFRESH_MS=150000;
-function pad(v){return String(v??'').trim()}
-function formatSlipTime(value){
- const t=pad(value);
- if(!t)return '';
- const parts=t.split(':');
- return parts.length===2 ? t+':00' : t;
-}
-function fit(v,n){v=pad(v);return v.length>n?v.slice(0,n):v}function field(label,value){return label.padEnd(11,' ')+': '+fit(value,18)}function centerLine(value,width=32){return ' '.repeat(Math.max(0,Math.floor((width-value.length)/2)))+value}
+function pad(v){return String(v??'').trim()}function fit(v,n){v=pad(v);return v.length>n?v.slice(0,n):v}function field(label,value){return label.padEnd(11,' ')+': '+fit(value,18)}function centerLine(value,width=32){return ' '.repeat(Math.max(0,Math.floor((width-value.length)/2)))+value}
 function getData(){
- return {title:$('title').value,commodity:$('commodity').value,time:formatSlipTime($('time').value),date:$('date').value?(()=>{const [y,m,d]=$('date').value.split('-');return d+'/'+m+'/'+y.slice(-2)})():'',
+ return {title:$('title').value,commodity:$('commodity').value,time:$('time').value,date:$('date').value?(()=>{const [y,m,d]=$('date').value.split('-');return d+'/'+m+'/'+y.slice(-2)})():'',
  moisture:$('moisture').value,stack:$('stack').value,meter:$('meter').value,
  humidity:$('weatherHumidity').value==='--.-'?'00.0':$('weatherHumidity').value,
  temp:$('weatherTemp').value==='--.-'?'--.-':$('weatherTemp').value,sign:$('sign')?.value||''};
@@ -79,14 +76,14 @@ function renderHistory(){
  const items=readHistory().sort((a,b)=>b.createdAt-a.createdAt).filter(item=>{
   const parts=String(item.date||'').split('/');
   const iso=parts.length===3?`20${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`:'';
-  return !selected||iso===selected;
+  return historyFilter==='all'||(selected&&iso===selected);
  });
  if(!items.length){list.innerHTML='<div class="empty">No slips found for the selected date.</div>';return}
  let html='',last='';
  for(const item of items){
   const day=item.date||'Date not set';
   if(day!==last){html+=`<div class="history-date">${esc(day)}</div>`;last=day}
-  html+=`<div class="history-item"><div class="history-info"><strong>${esc(item.data?.commodity||'Moisture Slip')} · Stack ${esc(item.data?.stack||'-')}</strong><small>${esc(formatSlipTime(item.data?.time)||'--:--:--')} · Moisture ${esc(item.data?.moisture||'-')}%</small></div><div class="history-actions"><button class="icon-btn" title="View" aria-label="View" data-action="view" data-id="${esc(item.id)}">👁️</button><button class="icon-btn" title="Print" aria-label="Print" data-action="print" data-id="${esc(item.id)}">🖨️</button><button class="icon-btn" title="Delete" aria-label="Delete" data-action="delete" data-id="${esc(item.id)}">🗑️</button></div></div>`;
+  html+=`<div class="history-item"><div class="history-info"><strong>${esc(item.data?.commodity||'Moisture Slip')} · Stack ${esc(item.data?.stack||'-')}</strong><small>${esc((item.data?.time||'--:--').length===5?(item.data.time+':00'):(item.data?.time||'--:--:--'))} · Moisture ${esc(item.data?.moisture||'-')}%</small></div><div class="history-actions"><button class="icon-btn" title="View" aria-label="View" data-action="view" data-id="${esc(item.id)}">👁️</button><button class="icon-btn" title="Print" aria-label="Print" data-action="print" data-id="${esc(item.id)}">🖨️</button><button class="icon-btn" title="Delete" aria-label="Delete" data-action="delete" data-id="${esc(item.id)}">🗑️</button></div></div>`;
  }
  list.innerHTML=html;
 }
@@ -110,7 +107,7 @@ async function downloadPdf(data){
 let previewData=null;let latestWeather=null;
 function loadDataIntoEditor(data){
  $('title').value=data.title??'FCI';$('commodity').value=data.commodity??'2.RICE(SH.G)';
- $('time').value=formatSlipTime(data.time??'');$('date').value=data.date??'';
+ $('time').value=(data.time&&data.time.length===5)?data.time+':00':(data.time??'');$('date').value=data.date??'';
  $('moisture').value=data.moisture??'12.2';$('stack').value=data.stack??'0000';
  $('meter').value=data.meter??'0000';$('weatherTemp').value=data.temp??'--.-';
  $('weatherHumidity').value=latestWeather?.humidity??data.humidity??'--.-';$('weatherTemp').value=latestWeather?.temp??data.temp??'--.-';if($('sign'))$('sign').value=data.sign??'';
@@ -169,5 +166,45 @@ $('modalPdf').onclick=async()=>{
  if(!currentView)return;const btn=$('modalPdf'),old=btn.textContent;btn.disabled=true;btn.textContent='Generating PDF…';
  try{await downloadPdf(currentView.data);}catch(e){alert('PDF download failed: '+e.message);}finally{btn.disabled=false;btn.textContent=old;}
 };
-setDefaults();$('historyDate').value=(()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')})();$('historyDate').addEventListener('change',renderHistory);applyLastWeather();refreshPreviewFromLastSaved();if(latestWeather){const base=previewData||getData();previewData={...base,temp:latestWeather.temp,humidity:latestWeather.humidity};updatePreview(previewData);}renderHistory();updateWeather();setInterval(updateWeather,WEATHER_REFRESH_MS);
+let deferredInstallPrompt=null;
+const installBtn=$('installAppBtn');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;installBtn.style.display='block';});
+window.addEventListener('appinstalled',()=>{installBtn.textContent='✓ App Installed';installBtn.disabled=true;deferredInstallPrompt=null;});
+installBtn.onclick=async()=>{
+ if(deferredInstallPrompt){
+  deferredInstallPrompt.prompt();
+  const choice=await deferredInstallPrompt.userChoice;
+  if(choice?.outcome==='accepted'){installBtn.textContent='✓ App Installed';installBtn.disabled=true;}
+  deferredInstallPrompt=null;
+ }else if(window.matchMedia('(display-mode: standalone)').matches){
+  installBtn.textContent='✓ App is Installed';
+ }else{
+  alert('Chrome menu (⋮) खोलें और “Add to Home screen” या “Install app” चुनें। GitHub Pages पर HTTPS से खोलें।');
+ }
+};
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+let historyFilter='all';
+$('selectDateToggle').onclick=()=>{
+ const panel=$('dateFilterPanel'),opening=panel.style.display==='none';
+ panel.style.display=opening?'block':'none';
+ $('selectDateToggle').setAttribute('aria-expanded',String(opening));
+ $('selectDateToggle').classList.toggle('filter-active',opening);
+ if(opening){historyFilter='date';$('allSlipsBtn').classList.remove('filter-active');}
+ renderHistory();
+};
+$('allSlipsBtn').onclick=()=>{
+ historyFilter='all';$('dateFilterPanel').style.display='none';
+ $('selectDateToggle').setAttribute('aria-expanded','false');
+ $('selectDateToggle').classList.remove('filter-active');
+ $('allSlipsBtn').classList.add('filter-active');
+ renderHistory();
+};
+$('deleteAllSlipsBtn').onclick=()=>{
+ const items=readHistory();
+ if(!items.length){alert('History is already empty.');return;}
+ if(confirm(`Delete all ${items.length} saved slips? This cannot be undone.`)){
+  writeHistory([]);renderHistory();$('mainStatus').textContent='All saved slips have been deleted.';
+ }
+};
+setDefaults();$('historyDate').value=(()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')})();$('historyDate').addEventListener('change',renderHistory);applyLastWeather();refreshPreviewFromLastSaved();if(latestWeather){const base=previewData||getData();previewData={...base,temp:latestWeather.temp,humidity:latestWeather.humidity};updatePreview(previewData);}$('allSlipsBtn').classList.add('filter-active');renderHistory();updateWeather();setInterval(updateWeather,WEATHER_REFRESH_MS);
 </script></body></html>

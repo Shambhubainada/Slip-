@@ -1,10 +1,6 @@
-# ORCA Moisture Slip
+# Moisture Slip
 
-GitHub Pages-ready static web app.
+Upload all files and folders in this ZIP to the root of a GitHub Pages repository.
+Open the HTTPS GitHub Pages URL in Chrome. Use **Create Shortcut / Install App** or Chrome's menu → **Install app / Add to Home screen**.
 
-## Publish
-1. Upload `index.html` and `.nojekyll` to the root of a GitHub repository.
-2. Open **Settings → Pages**.
-3. Select **Deploy from a branch**, choose `main` and `/ (root)`, then Save.
-
-The app stores slip history and the latest weather values in the browser's local storage on that device. It does not automatically sync history between phones.
+The app uses browser local storage for slip history. History is stored on that device/browser and is not automatically synchronized to other phones.
