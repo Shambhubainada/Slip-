@@ -23,7 +23,7 @@ button{border:0;border-radius:9px;padding:12px 14px;font-size:15px;font-weight:7
 <section class="card editor" id="editor">
 <h3 style="margin:0 0 8px">Slip Details</h3><div class="grid">
 <div><label>Title</label><input id="title" value="FCI"></div><div><label>Commodity</label><select id="commodity"><option>2.RICE(SH.G)</option><option>1.RICE(LN.G)</option><option>7.WHEAT</option></select></div>
-<div><label>Time</label><input id="time" type="time"></div><div><label>Date</label><input id="date" type="date"></div>
+<div><label>Time</label><input id="time" type="time" step="1"></div><div><label>Date</label><input id="date" type="date"></div>
 <div><label>Moisture (%)</label><input id="moisture" type="number" inputmode="decimal" step="0.1" value="12.2"></div><div><label>Stack No.</label><input id="stack" type="number" inputmode="numeric" step="1" value="0000"></div>
 <div><label>Meter No.</label><input id="meter" type="number" inputmode="numeric" step="1" value="0000"></div><div><label>Signature text (optional)</label><input id="sign" value=""></div></div>
 <div class="editor-actions"><button class="light" id="cancelEdit">Close</button><button class="primary" id="updatePreviewBtn">Update Preview</button></div><div class="status" id="editorStatus">Press Update Weather above to refresh weather.</div>
@@ -34,9 +34,16 @@ button{border:0;border-radius:9px;padding:12px 14px;font-size:15px;font-weight:7
 <div class="modal" id="viewModal"><div class="modal-box"><div class="modal-head"><h3>Slip View</h3><button class="icon-btn" id="closeModal" aria-label="Close">✕</button></div><div class="modal-paper"><div id="modalPreview"><div class="receipt-heading">ORCA INSTRUMENTS</div><pre id="modalPreviewBody" style="font:400 12px/1.68 'Courier New',monospace;white-space:pre;margin:0;padding-left:3mm"></pre></div></div><div class="modal-actions"><button class="light" id="modalPrint">🖨️ Print</button><button class="primary" id="modalPdf">Download PDF</button></div></div></div>
 <script>
 const $=id=>document.getElementById(id);const HISTORY_KEY='orca_moisture_slip_history_v1';const WEATHER_KEY='orca_moisture_slip_weather_v1';let currentView=null;let weatherBusy=false;let lastWeatherCoords=null;const WEATHER_REFRESH_MS=150000;
-function pad(v){return String(v??'').trim()}function fit(v,n){v=pad(v);return v.length>n?v.slice(0,n):v}function field(label,value){return label.padEnd(11,' ')+': '+fit(value,18)}function centerLine(value,width=32){return ' '.repeat(Math.max(0,Math.floor((width-value.length)/2)))+value}
+function pad(v){return String(v??'').trim()}
+function formatSlipTime(value){
+ const t=pad(value);
+ if(!t)return '';
+ const parts=t.split(':');
+ return parts.length===2 ? t+':00' : t;
+}
+function fit(v,n){v=pad(v);return v.length>n?v.slice(0,n):v}function field(label,value){return label.padEnd(11,' ')+': '+fit(value,18)}function centerLine(value,width=32){return ' '.repeat(Math.max(0,Math.floor((width-value.length)/2)))+value}
 function getData(){
- return {title:$('title').value,commodity:$('commodity').value,time:$('time').value,date:$('date').value?(()=>{const [y,m,d]=$('date').value.split('-');return d+'/'+m+'/'+y.slice(-2)})():'',
+ return {title:$('title').value,commodity:$('commodity').value,time:formatSlipTime($('time').value),date:$('date').value?(()=>{const [y,m,d]=$('date').value.split('-');return d+'/'+m+'/'+y.slice(-2)})():'',
  moisture:$('moisture').value,stack:$('stack').value,meter:$('meter').value,
  humidity:$('weatherHumidity').value==='--.-'?'00.0':$('weatherHumidity').value,
  temp:$('weatherTemp').value==='--.-'?'--.-':$('weatherTemp').value,sign:$('sign')?.value||''};
@@ -50,7 +57,7 @@ function slip(data=getData()){
 }
 function updatePreview(data=getData()){$('preview-body').textContent=slip(data).split('\r\n').slice(2).join('\n');}
 function setDefaults(){
- const n=new Date();$('time').value=n.toTimeString().slice(0,5);
+ const n=new Date();$('time').value=n.toTimeString().slice(0,8);
  $('date').value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
 }
 
@@ -79,7 +86,7 @@ function renderHistory(){
  for(const item of items){
   const day=item.date||'Date not set';
   if(day!==last){html+=`<div class="history-date">${esc(day)}</div>`;last=day}
-  html+=`<div class="history-item"><div class="history-info"><strong>${esc(item.data?.commodity||'Moisture Slip')} · Stack ${esc(item.data?.stack||'-')}</strong><small>${esc(item.data?.time||'--:--')} · Moisture ${esc(item.data?.moisture||'-')}%</small></div><div class="history-actions"><button class="icon-btn" title="View" aria-label="View" data-action="view" data-id="${esc(item.id)}">👁️</button><button class="icon-btn" title="Print" aria-label="Print" data-action="print" data-id="${esc(item.id)}">🖨️</button><button class="icon-btn" title="Delete" aria-label="Delete" data-action="delete" data-id="${esc(item.id)}">🗑️</button></div></div>`;
+  html+=`<div class="history-item"><div class="history-info"><strong>${esc(item.data?.commodity||'Moisture Slip')} · Stack ${esc(item.data?.stack||'-')}</strong><small>${esc(formatSlipTime(item.data?.time)||'--:--:--')} · Moisture ${esc(item.data?.moisture||'-')}%</small></div><div class="history-actions"><button class="icon-btn" title="View" aria-label="View" data-action="view" data-id="${esc(item.id)}">👁️</button><button class="icon-btn" title="Print" aria-label="Print" data-action="print" data-id="${esc(item.id)}">🖨️</button><button class="icon-btn" title="Delete" aria-label="Delete" data-action="delete" data-id="${esc(item.id)}">🗑️</button></div></div>`;
  }
  list.innerHTML=html;
 }
@@ -103,7 +110,7 @@ async function downloadPdf(data){
 let previewData=null;let latestWeather=null;
 function loadDataIntoEditor(data){
  $('title').value=data.title??'FCI';$('commodity').value=data.commodity??'2.RICE(SH.G)';
- $('time').value=data.time??'';$('date').value=data.date??'';
+ $('time').value=formatSlipTime(data.time??'');$('date').value=data.date??'';
  $('moisture').value=data.moisture??'12.2';$('stack').value=data.stack??'0000';
  $('meter').value=data.meter??'0000';$('weatherTemp').value=data.temp??'--.-';
  $('weatherHumidity').value=latestWeather?.humidity??data.humidity??'--.-';$('weatherTemp').value=latestWeather?.temp??data.temp??'--.-';if($('sign'))$('sign').value=data.sign??'';
