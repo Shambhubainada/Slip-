@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b5d"><meta name="description" content="Moisture Slip"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/moisture-slip-192.png"><link rel="apple-touch-icon" href="icons/moisture-slip-192.png">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b5d"><meta name="description" content="Moisture Slip"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Moisture Slip"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="icons/moisture-slip-192.png"><link rel="apple-touch-icon" href="icons/moisture-slip-192.png">
 <title>ORCA Moisture Slip</title>
 <style>
 :root{font-family:Arial,sans-serif;color:#17212b;background:#f3f6f9}*{box-sizing:border-box}body{margin:0;padding:12px}.wrap{max-width:620px;margin:auto}
-header{background:#123b5d;color:#fff;padding:17px;border-radius:14px;text-align:center;position:relative}header .install-icon{position:absolute;right:8px;top:8px;min-width:32px;width:32px;height:32px;padding:0;border-radius:8px;background:#ffffff20;color:#fff;font-size:18px;line-height:1}h1{font-size:21px;margin:0 0 4px}header p{margin:0;font-size:13px;opacity:.9}
+header{background:#123b5d;color:#fff;padding:17px;border-radius:14px;text-align:center;position:relative}header .install-icon{position:absolute;right:8px;top:8px;min-width:32px;width:32px;height:32px;padding:0;border-radius:8px;background:#ffffff20;color:#fff;font-size:18px;line-height:1}.history-strip{display:block;width:100%;margin-top:14px;background:#168447;color:#fff;border-radius:7px;padding:15px 12px;letter-spacing:.3px;font-weight:800}h1{font-size:21px;margin:0 0 4px}header p{margin:0;font-size:13px;opacity:.9}
 .card{background:#fff;border:1px solid #dce4eb;border-radius:13px;padding:14px;margin-top:12px}.home-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 button{border:0;border-radius:9px;padding:12px 14px;font-size:15px;font-weight:700;cursor:pointer}.primary{background:#1267a5;color:#fff}.dark{background:#243746;color:#fff}.light{background:#e8eef3;color:#17212b}.danger{background:#fdeaea;color:#a51e25}.icon-btn{padding:8px 10px;min-width:40px;font-size:19px;background:#edf2f6;color:#17212b}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}label{display:block;font-size:13px;font-weight:700;margin:9px 0 5px}input,select{width:100%;padding:11px;border:1px solid #c7d2dc;border-radius:8px;font-size:16px;background:#fff}.editor{display:none}.editor.open{display:block}.editor-actions{display:flex;gap:9px;margin-top:12px}.editor-actions button{flex:1}
@@ -17,9 +17,9 @@ button{border:0;border-radius:9px;padding:12px 14px;font-size:15px;font-weight:7
 </style></head>
 <body><div class="wrap">
 <header><button class="install-icon" id="installAppBtn" title="Install Moisture Slip" aria-label="Install Moisture Slip">⬇</button><h1>MOISTURE SLIP</h1><p>ORCA Instruments</p></header>
-<div class="home-actions"><button class="primary" id="updateSlipBtn">Update Slip</button><button class="dark" id="updateWeatherBtn">Update Weather</button></div><button class="light" id="openHistoryBtn" style="width:100%;margin-top:10px">Date-wise Moisture Slip</button>
+<div class="home-actions"><button class="primary" id="updateSlipBtn">Update Slip</button><button class="dark" id="updateWeatherBtn">Update Weather</button></div>
 <div class="status" id="mainStatus">Press Update Slip to enter slip details.</div>
-<section class="card" id="weatherPanel" style="display:none"><h3 style="margin:0 0 8px">Current Weather</h3><div class="grid"><div><label>Temperature (°C)</label><input id="weatherTemp" readonly value="--.-"></div><div><label>Humidity (%)</label><input id="weatherHumidity" readonly value="--.-"></div></div><button class="primary" id="refreshWeather" style="width:100%;margin-top:12px">Update Temperature & Humidity</button><div class="status" id="weatherStatus">Weather has not been updated yet.</div></section>
+<section class="card" id="weatherPanel" style="display:none!important"><h3 style="margin:0 0 8px">Current Weather</h3><div class="grid"><div><label>Temperature (°C)</label><input id="weatherTemp" readonly value="--.-"></div><div><label>Humidity (%)</label><input id="weatherHumidity" readonly value="--.-"></div></div><button class="primary" id="refreshWeather" style="width:100%;margin-top:12px">Update Temperature & Humidity</button><div class="status" id="weatherStatus">Weather has not been updated yet.</div></section>
 <section class="card editor" id="editor">
 <h3 style="margin:0 0 8px">Slip Details</h3><div class="grid">
 <div><label>Title</label><input id="title" value="FCI"></div><div><label>Commodity</label><select id="commodity"><option>2.RICE(SH.G)</option><option>1.RICE(LN.G)</option><option>7.WHEAT</option></select></div>
@@ -29,6 +29,7 @@ button{border:0;border-radius:9px;padding:12px 14px;font-size:15px;font-weight:7
 <div class="editor-actions"><button class="light" id="cancelEdit">Close</button><button class="primary" id="updatePreviewBtn">Update Preview</button></div><div class="status" id="editorStatus">Press Update Weather above to refresh weather.</div>
 </section>
 <section class="card"><h3 style="margin:0 0 10px">Slip Preview – 58 mm</h3><div class="paper-wrap"><div class="paper-title">58 mm THERMAL PAPER</div><div id="preview"><div class="receipt-heading">ORCA INSTRUMENTS</div><pre id="preview-body"></pre></div></div><div class="preview-actions" style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><button class="primary" id="saveHistoryBtn">💾 Save</button><button class="dark" id="printCurrentBtn">🖨️ Print</button></div><p class="note">After confirmation, Save stores this slip in Date-wise History.</p></section>
+<button class="history-strip" id="openHistoryBtn">DATE-WISE MOISTURE SLIP</button>
 <section class="card" id="historyPanel" style="display:none"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3 style="margin:0">Date-wise Moisture Slip</h3><button class="icon-btn" id="closeHistoryBtn" title="Back" aria-label="Back">←</button></div>
 <div class="home-actions" style="margin-top:8px"><button class="primary" id="selectDateToggle" aria-expanded="false">Select Date</button><button class="dark" id="allSlipsBtn">All Slips</button></div>
 <div id="dateFilterPanel" style="display:none;margin-top:10px"><label for="historyDate">Choose Date</label><input id="historyDate" type="date"></div>
@@ -147,9 +148,9 @@ async function updateWeather(){
   $('editorStatus').textContent='Temperature and humidity updated.';
   const base=previewData||getData();previewData={...base,temp,humidity};updatePreview(previewData);
   $('mainStatus').textContent=`Weather updated: ${formatWeatherTime(updatedAt)} · ${temp} °C · ${humidity}% humidity.`;
- }catch(e){ws.textContent='Weather update failed: '+e.message;}finally{weatherBusy=false;}
+ }catch(e){ws.textContent='Weather update failed: '+e.message;$('mainStatus').textContent='Weather update failed: '+e.message;}finally{weatherBusy=false;}
 }
-$('updateWeatherBtn').onclick=()=>{$('weatherPanel').style.display=$('weatherPanel').style.display==='none'?'block':'none';if($('weatherPanel').style.display==='block'){applyLastWeather();updateWeather();}};
+$('updateWeatherBtn').onclick=()=>{updateWeather();};
 $('refreshWeather').onclick=updateWeather;
 function findItem(id){return readHistory().find(x=>x.id===id)}
 function showItem(item){currentView=item;$('modalPreviewBody').textContent=slip(item.data).split('\r\n').slice(2).join('\n');$('viewModal').classList.add('open');}
@@ -179,7 +180,7 @@ installBtn.onclick=async()=>{
  }else if(window.matchMedia('(display-mode: standalone)').matches){
   installBtn.textContent='✓';
  }else{
-  alert('Chrome menu (⋮) खोलें और “Add to Home screen” या “Install app” चुनें। GitHub Pages पर HTTPS से खोलें।');
+  alert('Install के लिए वेबसाइट को GitHub Pages के HTTPS लिंक से Chrome में खोलें (file:// या GitHub का code page नहीं)। फिर Chrome ⋮ मेनू → Install app / Add to Home screen चुनें। अगर विकल्प न दिखे तो पेज Refresh करें और कुछ सेकंड प्रतीक्षा करें।');
  }
 };
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
@@ -220,5 +221,5 @@ $('deleteAllSlipsBtn').onclick=()=>{
   writeHistory([]);renderHistory();$('mainStatus').textContent='All saved slips have been deleted.';
  }
 };
-setDefaults();$('historyDate').value=(()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')})();$('historyDate').addEventListener('change',renderHistory);applyLastWeather();refreshPreviewFromLastSaved();if(latestWeather){const base=previewData||getData();previewData={...base,temp:latestWeather.temp,humidity:latestWeather.humidity};updatePreview(previewData);}$('allSlipsBtn').classList.add('filter-active');$('allSlipsBtn').classList.add('filter-active');renderHistory();updateWeather();setInterval(updateWeather,WEATHER_REFRESH_MS);
+setDefaults();$('historyDate').value=(()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')})();$('historyDate').addEventListener('change',renderHistory);applyLastWeather();refreshPreviewFromLastSaved();if(latestWeather){const base=previewData||getData();previewData={...base,temp:latestWeather.temp,humidity:latestWeather.humidity};updatePreview(previewData);}$('allSlipsBtn').classList.add('filter-active');renderHistory();
 </script></body></html>
