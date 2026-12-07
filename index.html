@@ -50,13 +50,13 @@ function slip(data=getData()){
  const lines=[centerLine('ORCA INSTRUMENTS'),' ',field('TITLE',data.title),field('COMMODITY',data.commodity),
  field('TIME',data.time||'--:--:--'),field('DATE',data.date||'--/--/--'),field('MOISTURE',pad(data.moisture)+'%'),
  field('LOTNO',data.stack),field('METER-NO',data.meter),field('HUMIDITY',data.humidity),
- field('TEMP',pad(data.temp)+'C'),' ','SIGN : '+fit(data.sign,20)];
+ field('TEMP',pad(data.temp)+'C'),' ','SIGN :'];
  return lines.join('\r\n');
 }
 function renderSlipRows(target,data){
  const commodity=String(data.commodity||'').replace(/^\s*\d+\.\s*/, '').replace(/\(.*?\)/g,'').trim();
  const rows=[['TITLE',data.title],['COMMODITY',commodity],['TIME',data.time||'--:--:--'],['DATE',data.date||'--/--/--'],['MOISTURE',pad(data.moisture)+'%'],['LOT NO',data.stack],['METER-NO',data.meter],['HUMIDITY',data.humidity],['TEMP',pad(data.temp)+'C']];
- target.innerHTML=rows.map(([label,value])=>`<div class=\"slip-row\"><span class=\"slip-label\">${esc(label)}</span><span class=\"slip-colon\">:</span><span class=\"slip-value\">${esc(value)}</span></div>`).join('')+`<div class=\"slip-row slip-sign\"><span class=\"slip-label\">SIGN</span><span class=\"slip-colon\">:</span><span class=\"slip-value\">${esc(data.sign||'__________')}</span></div>`;
+ target.innerHTML=rows.map(([label,value])=>`<div class=\"slip-row\"><span class=\"slip-label\">${esc(label)}</span><span class=\"slip-colon\">:</span><span class=\"slip-value\">${esc(value)}</span></div>`).join('')+`<div class=\"slip-row slip-sign\"><span class=\"slip-label\">SIGN</span><span class=\"slip-colon\">:</span><span class=\"slip-value\"></span></div>`;
 }
 function updatePreview(data=getData()){renderSlipRows($('preview-body'),data);} 
 function setDefaults(){
@@ -106,7 +106,7 @@ async function downloadPdf(data){
  const doc=new JsPDF({orientation:'portrait',unit:'mm',format:[58,pageH],compress:true});
  doc.setTextColor(34,34,34);doc.setFont('courier','normal');doc.setFontSize(12);doc.text('ORCA INSTRUMENTS',2,headingY);
  const commodity=String(data.commodity||'').replace(/^\s*\d+\.\s*/, '').replace(/\(.*?\)/g,'').trim();
- const rows=[['TITLE',data.title],['COMMODITY',commodity],['TIME',data.time||'--:--:--'],['DATE',data.date||'--/--/--'],['MOISTURE',pad(data.moisture)+'%'],['LOT NO',data.stack],['METER-NO',data.meter],['HUMIDITY',data.humidity],['TEMP',pad(data.temp)+'C'],['SIGN',data.sign||'__________']];
+ const rows=[['TITLE',data.title],['COMMODITY',commodity],['TIME',data.time||'--:--:--'],['DATE',data.date||'--/--/--'],['MOISTURE',pad(data.moisture)+'%'],['LOT NO',data.stack],['METER-NO',data.meter],['HUMIDITY',data.humidity],['TEMP',pad(data.temp)+'C'],['SIGN','']];
  let y=top+headingGap;doc.setFont('courier','normal');doc.setFontSize(7.5);
  rows.forEach(([label,value],index)=>{if(index===9)y+=4;doc.text(label,7,y);doc.text(':',23.8,y);doc.text(fit(value,18),26.5,y);y+=rowGap;});
  const safe=(data.title||'ORCA').replace(/[^a-z0-9_-]/gi,'_'),date=(data.date||'slip').replaceAll('/','-');
